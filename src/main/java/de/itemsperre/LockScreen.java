@@ -2,6 +2,7 @@ package de.itemsperre;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -81,6 +82,8 @@ public class LockScreen extends Screen {
 				visible.add(stack);
 			}
 		}
+		// Ausgewaehlte Items nach oben (Reihenfolge sonst unveraendert)
+		visible.sort(Comparator.comparing((ItemStack stack) -> !isSelected(stack)));
 		scrollRow = Math.min(scrollRow, maxScroll());
 	}
 
@@ -95,6 +98,17 @@ public class LockScreen extends Screen {
 		return index < visible.size() ? index : -1;
 	}
 
+	/** Runder Punkt (5x5) mit dunklem Rand. */
+	private static void drawDot(GuiGraphicsExtractor graphics, int x, int y, int color) {
+		graphics.fill(x + 1, y, x + 4, y + 5, 0xFF000000);
+		graphics.fill(x, y + 1, x + 5, y + 4, 0xFF000000);
+		graphics.fill(x + 1, y + 1, x + 4, y + 4, color);
+	}
+
+	private static boolean isSelected(ItemStack stack) {
+		return LockedItems.isLocked(stack) || LockedItems.isPickupBlocked(stack);
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
@@ -107,13 +121,12 @@ public class LockScreen extends Screen {
 			ItemStack stack = visible.get(i);
 			int x = left + (i - first) % columns * CELL;
 			int y = TOP + (i - first) / columns * CELL;
-			boolean drop = LockedItems.isLocked(stack);
-			boolean pickup = LockedItems.isPickupBlocked(stack);
-			// rot = nicht wegwerfen, blau = nicht aufsammeln, lila = beides
-			int color = drop && pickup ? 0xFF9933CC : drop ? 0xFFCC3333 : pickup ? 0xFF3366CC : 0x60000000;
-			graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, color);
+			graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x60000000);
 			if (i == hovered) graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x60FFFFFF);
 			graphics.fakeItem(stack, x + 2, y + 2);
+			// Punkte ueber dem Item: rot oben links, blau oben rechts
+			if (LockedItems.isLocked(stack)) drawDot(graphics, x + 1, y + 1, 0xFFFF3333);
+			if (LockedItems.isPickupBlocked(stack)) drawDot(graphics, x + CELL - 6, y + 1, 0xFF3388FF);
 		}
 
 		if (hovered >= 0) {
@@ -132,12 +145,12 @@ public class LockScreen extends Screen {
 		int index = indexAt(event.x(), event.y());
 		if (index >= 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			LockedItems.toggle(visible.get(index));
-			if (lockedOnly) refresh();
+			refresh();
 			return true;
 		}
 		if (index >= 0 && event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			LockedItems.togglePickup(visible.get(index));
-			if (lockedOnly) refresh();
+			refresh();
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);

@@ -1,9 +1,9 @@
 # Item-Sperre (Fabric, Minecraft Java 26.3)
 
 Taste **J** öffnet ein Menü mit allen Items. Linksklick sperrt oder entsperrt ein Item
-(rot = gesperrt). Gesperrte Items lassen sich nicht wegwerfen.
+(roter Punkt = nicht wegwerfen). Gesperrte Items lassen sich nicht wegwerfen.
 
-**Rechtsklick** sperrt das Aufsammeln (blau, lila = beides gesperrt).
+**Rechtsklick** sperrt das Aufsammeln (blauer Punkt). Ausgewählte Items stehen oben.
 Das wirkt nur in Einzelspielerwelten und selbst geöffneten LAN-Welten.
 
 ## Bauen (einmalig)
