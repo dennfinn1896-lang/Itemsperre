@@ -1,0 +1,24 @@
+name: Mod bauen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - run: gradle build --stacktrace
+      - name: .jar veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" build/libs/itemsperre-1.0.0.jar --target "${{ github.sha }}" --title "Item-Sperre (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.3. Benoetigt Fabric API." --latest

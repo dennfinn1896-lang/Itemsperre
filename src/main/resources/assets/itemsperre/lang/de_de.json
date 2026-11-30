@@ -1,0 +1,12 @@
+{
+  "key.category.itemsperre.main": "Item-Sperre",
+  "key.itemsperre.menu": "Sperr-Menü öffnen",
+  "itemsperre.title": "Item-Sperre – Klick zum Sperren/Entsperren",
+  "itemsperre.search": "Suchen...",
+  "itemsperre.all": "Zeige: Alle Items",
+  "itemsperre.locked_only": "Zeige: Nur gesperrte",
+  "itemsperre.done": "Fertig",
+  "itemsperre.locked": "Gesperrt",
+  "itemsperre.unlocked": "Nicht gesperrt",
+  "itemsperre.blocked": "%s ist gesperrt!"
+}

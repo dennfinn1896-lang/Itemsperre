@@ -1,0 +1,12 @@
+{
+  "key.category.itemsperre.main": "Item Lock",
+  "key.itemsperre.menu": "Open lock menu",
+  "itemsperre.title": "Item Lock - click to lock/unlock",
+  "itemsperre.search": "Search...",
+  "itemsperre.all": "Showing: all items",
+  "itemsperre.locked_only": "Showing: locked only",
+  "itemsperre.done": "Done",
+  "itemsperre.locked": "Locked",
+  "itemsperre.unlocked": "Not locked",
+  "itemsperre.blocked": "%s is locked!"
+}
