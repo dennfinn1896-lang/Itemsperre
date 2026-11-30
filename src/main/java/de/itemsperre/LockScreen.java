@@ -74,7 +74,7 @@ public class LockScreen extends Screen {
 		for (Item item : BuiltInRegistries.ITEM) {
 			if (item == Items.AIR) continue;
 			ItemStack stack = item.getDefaultInstance();
-			if (lockedOnly && !LockedItems.isLocked(stack)) continue;
+			if (lockedOnly && !LockedItems.isLocked(stack) && !LockedItems.isPickupBlocked(stack)) continue;
 			String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
 			String id = BuiltInRegistries.ITEM.getKey(item).toString();
 			if (needle.isEmpty() || name.contains(needle) || id.contains(needle)) {
@@ -107,7 +107,10 @@ public class LockScreen extends Screen {
 			ItemStack stack = visible.get(i);
 			int x = left + (i - first) % columns * CELL;
 			int y = TOP + (i - first) / columns * CELL;
-			int color = LockedItems.isLocked(stack) ? 0xFFCC3333 : 0x60000000;
+			boolean drop = LockedItems.isLocked(stack);
+			boolean pickup = LockedItems.isPickupBlocked(stack);
+			// rot = nicht wegwerfen, blau = nicht aufsammeln, lila = beides
+			int color = drop && pickup ? 0xFF9933CC : drop ? 0xFFCC3333 : pickup ? 0xFF3366CC : 0x60000000;
 			graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, color);
 			if (i == hovered) graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x60FFFFFF);
 			graphics.fakeItem(stack, x + 2, y + 2);
@@ -115,9 +118,11 @@ public class LockScreen extends Screen {
 
 		if (hovered >= 0) {
 			ItemStack stack = visible.get(hovered);
-			Component state = Component.translatable(
-					LockedItems.isLocked(stack) ? "itemsperre.locked" : "itemsperre.unlocked");
-			Component line = Component.empty().append(stack.getHoverName()).append(" - ").append(state);
+			Component line = Component.empty().append(stack.getHoverName())
+					.append(" | ").append(Component.translatable(
+							LockedItems.isLocked(stack) ? "itemsperre.drop_on" : "itemsperre.drop_off"))
+					.append(" | ").append(Component.translatable(
+							LockedItems.isPickupBlocked(stack) ? "itemsperre.pickup_on" : "itemsperre.pickup_off"));
 			graphics.setTooltipForNextFrame(this.font, line, mouseX, mouseY);
 		}
 	}
@@ -127,6 +132,11 @@ public class LockScreen extends Screen {
 		int index = indexAt(event.x(), event.y());
 		if (index >= 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			LockedItems.toggle(visible.get(index));
+			if (lockedOnly) refresh();
+			return true;
+		}
+		if (index >= 0 && event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			LockedItems.togglePickup(visible.get(index));
 			if (lockedOnly) refresh();
 			return true;
 		}

@@ -1,12 +1,14 @@
 {
   "key.category.itemsperre.main": "Item-Sperre",
   "key.itemsperre.menu": "Sperr-Menü öffnen",
-  "itemsperre.title": "Item-Sperre – Klick zum Sperren/Entsperren",
+  "itemsperre.title": "Linksklick: Wegwerfen sperren | Rechtsklick: Aufsammeln sperren",
   "itemsperre.search": "Suchen...",
   "itemsperre.all": "Zeige: Alle Items",
   "itemsperre.locked_only": "Zeige: Nur gesperrte",
   "itemsperre.done": "Fertig",
-  "itemsperre.locked": "Gesperrt",
-  "itemsperre.unlocked": "Nicht gesperrt",
-  "itemsperre.blocked": "%s ist gesperrt!"
+  "itemsperre.blocked": "%s ist gesperrt!",
+  "itemsperre.drop_on": "Wegwerfen: gesperrt",
+  "itemsperre.drop_off": "Wegwerfen: erlaubt",
+  "itemsperre.pickup_on": "Aufsammeln: gesperrt",
+  "itemsperre.pickup_off": "Aufsammeln: erlaubt"
 }

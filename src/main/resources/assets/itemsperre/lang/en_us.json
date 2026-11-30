@@ -1,12 +1,14 @@
 {
   "key.category.itemsperre.main": "Item Lock",
   "key.itemsperre.menu": "Open lock menu",
-  "itemsperre.title": "Item Lock - click to lock/unlock",
+  "itemsperre.title": "Left click: lock dropping | Right click: block pickup",
   "itemsperre.search": "Search...",
   "itemsperre.all": "Showing: all items",
   "itemsperre.locked_only": "Showing: locked only",
   "itemsperre.done": "Done",
-  "itemsperre.locked": "Locked",
-  "itemsperre.unlocked": "Not locked",
-  "itemsperre.blocked": "%s is locked!"
+  "itemsperre.blocked": "%s is locked!",
+  "itemsperre.drop_on": "Drop: locked",
+  "itemsperre.drop_off": "Drop: allowed",
+  "itemsperre.pickup_on": "Pickup: blocked",
+  "itemsperre.pickup_off": "Pickup: allowed"
 }

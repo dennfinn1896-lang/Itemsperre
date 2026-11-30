@@ -18,7 +18,12 @@ jobs:
         with:
           gradle-version: current
       - run: gradle build --stacktrace
+      - name: Mixin-Ziel pruefen
+        run: |
+          jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
+          javap -p -s -classpath "$jars" net.minecraft.world.entity.item.ItemEntity | grep -A1 ' playerTouch(' | tee sig.txt
+          grep -q '(Lnet/minecraft/world/entity/player/Player;)V' sig.txt
       - name: .jar veroeffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" build/libs/itemsperre-1.0.0.jar --target "${{ github.sha }}" --title "Item-Sperre (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.3. Benoetigt Fabric API." --latest
+        run: gh release create "build-${{ github.run_number }}" build/libs/itemsperre-*.jar --target "${{ github.sha }}" --title "Item-Sperre (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.3. Benoetigt Fabric API." --latest

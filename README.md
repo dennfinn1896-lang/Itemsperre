@@ -3,6 +3,9 @@
 Taste **J** öffnet ein Menü mit allen Items. Linksklick sperrt oder entsperrt ein Item
 (rot = gesperrt). Gesperrte Items lassen sich nicht wegwerfen.
 
+**Rechtsklick** sperrt das Aufsammeln (blau, lila = beides gesperrt).
+Das wirkt nur in Einzelspielerwelten und selbst geöffneten LAN-Welten.
+
 ## Bauen (einmalig)
 
 1. Java-Entwicklerpaket (JDK) 25 installieren, z. B. von https://adoptium.net
