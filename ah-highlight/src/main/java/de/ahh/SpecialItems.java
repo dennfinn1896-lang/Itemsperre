@@ -28,10 +28,18 @@ public final class SpecialItems {
 		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 		if (!id.equals(rule.itemId)) return false;
 		String name = distinctiveName(stack);
+		if (rule.anyModel) {
+			String a = loose(name.isBlank() ? stack.getHoverName().getString() : name);
+			return !a.isEmpty() && a.equals(loose(rule.name));
+		}
 		CustomModelData cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
 		String model = cmd == null ? "" : cmd.toString();
 		return name.equals(rule.name == null ? "" : rule.name)
 				&& model.equals(rule.modelData == null ? "" : rule.modelData);
+	}
+
+	public static String loose(String s) {
+		return s == null ? "" : s.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "");
 	}
 
 	private static String distinctiveName(ItemStack stack) {

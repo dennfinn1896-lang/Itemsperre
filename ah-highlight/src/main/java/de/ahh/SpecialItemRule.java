@@ -5,6 +5,10 @@ public class SpecialItemRule {
 	public String name;
 	public String modelData;
 	public double limit;
+	/** Fest eingebaut (aus ahhighlight-presets.json). */
+	public boolean builtin;
+	/** Custom-Model-Data ignorieren, Name locker vergleichen. */
+	public boolean anyModel;
 
 	public SpecialItemRule() {}
 
@@ -16,7 +20,7 @@ public class SpecialItemRule {
 	}
 
 	public String key() {
-		return SpecialItems.key(itemId, name, modelData);
+		return SpecialItems.key(itemId, name, anyModel ? "*" : modelData);
 	}
 
 	public String label() {

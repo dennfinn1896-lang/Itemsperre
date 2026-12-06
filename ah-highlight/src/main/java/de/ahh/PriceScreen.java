@@ -89,7 +89,11 @@ public class PriceScreen extends Screen {
 
 	private void remove() {
 		if (rule != null) {
-			Config.specialItems.remove(rule.key());
+			if (rule.builtin) {
+				rule.limit = 0;
+			} else {
+				Config.specialItems.remove(rule.key());
+			}
 			Config.saveSpecialItems();
 		} else {
 			Config.limits.remove(key);

@@ -69,6 +69,32 @@ public final class Config {
 		recentPurchases = read(F_PURCHASES,
 				new TypeToken<ArrayList<PurchaseRecord>>() {}.getType(), new ArrayList<>());
 		enabled = read(F_SETTINGS, Settings.class, new Settings()).enabled;
+		loadPresets();
+	}
+
+	/** Fest eingebaute Spezialitems aus der JAR (src/main/resources/ahhighlight-presets.json). */
+	private static void loadPresets() {
+		try (java.io.InputStream in = Config.class.getResourceAsStream("/ahhighlight-presets.json")) {
+			if (in == null) return;
+			SpecialItemRule[] presets = GSON.fromJson(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8),
+					SpecialItemRule[].class);
+			if (presets == null) return;
+			for (SpecialItemRule p : presets) {
+				if (p == null || p.itemId == null || p.name == null) continue;
+				p.builtin = true;
+				p.anyModel = p.modelData == null || p.modelData.isBlank() || p.anyModel;
+				SpecialItemRule saved = specialItems.get(p.key());
+				if (saved != null) {
+					saved.builtin = true;
+					saved.anyModel = p.anyModel;
+				} else {
+					p.limit = 0;
+					specialItems.put(p.key(), p);
+				}
+			}
+		} catch (Exception e) {
+			System.err.println("[AH Highlight] Presets nicht lesbar: " + e);
+		}
 	}
 
 	public static void saveLimits() { write(F_LIMITS, limits); }

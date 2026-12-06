@@ -69,7 +69,7 @@ public class SpecialItemScreen extends Screen {
 			g.fill(left(), y, right(), y + ROW - 2, hov ? 0x6022AA33 : 0x40000000);
 			g.item(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rule.itemId))), left() + 4, y + 3);
 			g.text(this.font, this.font.plainSubstrByWidth(rule.label(), 190), left() + 28, y + 8, 0xFFFFFFFF);
-			String t = "bis " + Hud.money(rule.limit);
+			String t = rule.limit > 0 ? "bis " + Hud.money(rule.limit) : "kein Preis";
 			g.text(this.font, t, right() - 30 - this.font.width(t), y + 8, 0xFF80FF80);
 			g.text(this.font, "X", right() - 14, y + 8, 0xFFFF6666);
 		}
@@ -87,7 +87,8 @@ public class SpecialItemScreen extends Screen {
 		if (r >= rows() || i >= rules.size()) return false;
 		SpecialItemRule rule = rules.get(i);
 		if (mx >= right() - 22) {
-			Config.specialItems.remove(rule.key());
+			if (rule.builtin) rule.limit = 0;
+			else Config.specialItems.remove(rule.key());
 			Config.requiredEnchantments.remove(rule.key());
 			Config.saveSpecialItems();
 			Config.saveEnchantments();
