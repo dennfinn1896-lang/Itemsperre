@@ -25,23 +25,41 @@ public final class Prices {
 		return -1;
 	}
 
-	/** true, wenn das Angebot zu deinen Einstellungen passt und der Stueckpreis nicht ueber dem Limit liegt. */
-	public static boolean isUnderLimit(ItemStack stack) {
-		if (!Config.enabled || stack.isEmpty() || stack.getCount() <= 0) return false;
+	/** Dein Hoechstpreis pro Stueck fuer dieses Item (inkl. Verzauberungs-Pruefung) oder null. */
+	private static Double limitFor(ItemStack stack) {
+		if (!Config.enabled || stack.isEmpty() || stack.getCount() <= 0) return null;
 		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 		for (SpecialItemRule rule : Config.specialItems.values()) {
 			if (SpecialItems.matches(stack, rule)) {
-				return hasRequiredEnchantments(stack, rule.key()) && withinLimit(stack, rule.limit);
+				return rule.limit > 0 && hasRequiredEnchantments(stack, rule.key()) ? rule.limit : null;
 			}
 		}
-		if (SpecialItems.fromStack(stack) != null) return false;
+		if (SpecialItems.fromStack(stack) != null) return null;
 		Double limit = Config.limits.get(id);
-		return limit != null && hasRequiredEnchantments(stack, id) && withinLimit(stack, limit);
+		return limit != null && limit > 0 && hasRequiredEnchantments(stack, id) ? limit : null;
 	}
 
-	private static boolean withinLimit(ItemStack stack, double limit) {
+	/** Profit als Anteil 0..1 (0,9 = Angebot kostet nur 10 % deines Preises) oder -1, wenn nicht guenstig genug. */
+	public static double profit(ItemStack stack) {
+		Double limit = limitFor(stack);
+		if (limit == null) return -1;
 		double total = totalPrice(stack);
-		return total >= 0 && total / stack.getCount() <= limit;
+		if (total < 0) return -1;
+		double unit = total / stack.getCount();
+		if (unit > limit) return -1;
+		return Math.min(1, 1 - unit / limit);
+	}
+
+	public static boolean isUnderLimit(ItemStack stack) {
+		return profit(stack) >= 0;
+	}
+
+	/** Farbe nach Profit: Gruen = knapp unter deinem Preis, Gelb ab 25 %, Orange ab 50 %, Rot ab 75 %. */
+	public static int color(double profit) {
+		if (profit >= 0.75) return 0xC0FF2222;
+		if (profit >= 0.50) return 0xC0FF8800;
+		if (profit >= 0.25) return 0xC0FFE000;
+		return 0xC000DD33;
 	}
 
 	private static boolean hasRequiredEnchantments(ItemStack stack, String key) {

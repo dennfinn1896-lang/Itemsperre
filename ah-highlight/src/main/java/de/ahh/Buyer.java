@@ -42,13 +42,43 @@ public final class Buyer {
 	}
 
 	/** Gibt true zurueck, wenn die Taste verbraucht wurde. */
-	public static boolean tryStart(Minecraft mc, AbstractContainerScreen<?> screen, Slot slot) {
-		if (slot == null || mc.player == null || mc.gameMode == null) return false;
-		if (slot.container instanceof Inventory) return false;
+	public static boolean tryStart(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
+		if (mc.player == null || mc.gameMode == null) return false;
+		Slot slot = hovered;
+		boolean hoveredOffer = hovered != null && !(hovered.container instanceof Inventory)
+				&& !hovered.getItem().isEmpty() && Prices.totalPrice(hovered.getItem()) >= 0;
+		boolean pickBest = !hoveredOffer;
+
+		if (pickBest) {
+			// Maus nicht auf einem Angebot: das Angebot mit dem meisten Profit waehlen
+			Slot best = null;
+			double bestProfit = -1;
+			boolean anyPriced = false;
+			for (Slot s : screen.getMenu().slots) {
+				if (s.container instanceof Inventory) continue;
+				ItemStack st = s.getItem();
+				if (st.isEmpty() || Prices.totalPrice(st) < 0) continue;
+				anyPriced = true;
+				double p = Prices.profit(st);
+				if (p > bestProfit) {
+					bestProfit = p;
+					best = s;
+				}
+			}
+			if (!anyPriced) return false; // keine Auktionsliste -> P normal weiterverarbeiten
+			if (!Config.enabled) {
+				Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
+				return true;
+			}
+			if (best == null) {
+				Hud.setStatus("Kein Angebot unter deinem Preis auf dieser Seite.");
+				return true;
+			}
+			slot = best;
+		}
+
 		ItemStack stack = slot.getItem();
-		if (stack.isEmpty()) return false;
 		double total = Prices.totalPrice(stack);
-		if (total < 0) return false; // kein Angebot mit Preis -> P normal weiterverarbeiten
 
 		if (!Config.enabled) {
 			Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
@@ -66,6 +96,7 @@ public final class Buyer {
 			Hud.setStatus("Inventar voll, Kauf abgebrochen.");
 			return true;
 		}
+		int pct = (int) Math.round(Prices.profit(stack) * 100);
 
 		offer = stack.copy();
 		offerTotal = total;
@@ -75,7 +106,7 @@ public final class Buyer {
 		click(mc, screen.getMenu(), slot);
 		state = State.WAIT_SCREEN;
 		ticks = 0;
-		Hud.setStatus("Kaufe " + offer.getHoverName().getString() + " für $" + Hud.money(total) + " ...");
+		Hud.setStatus((pickBest ? "Bestes Angebot: " : "Kaufe ") + offer.getHoverName().getString() + " für $" + Hud.money(total) + " (" + pct + " % unter deinem Preis) ...");
 		return true;
 	}
 

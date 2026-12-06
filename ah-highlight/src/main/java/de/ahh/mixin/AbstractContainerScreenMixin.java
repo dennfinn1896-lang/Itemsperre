@@ -24,13 +24,15 @@ public abstract class AbstractContainerScreenMixin {
 	@Shadow
 	protected Slot hoveredSlot;
 
-	/** Gruener Hintergrund fuer Angebote unter deinem Preis. */
+	/** Farbiger Hintergrund fuer Angebote unter deinem Preis (je mehr Profit, desto roter). */
 	@Inject(method = "extractSlot", at = @At("HEAD"))
 	private void ahh$highlight(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
 		if (slot.container instanceof Inventory) return;
 		ItemStack stack = slot.getItem();
-		if (stack.isEmpty() || !Prices.isUnderLimit(stack)) return;
-		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xC000DD33);
+		if (stack.isEmpty()) return;
+		double profit = Prices.profit(stack);
+		if (profit < 0) return;
+		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, Prices.color(profit));
 	}
 
 	/** Kaufanzeige oben rechts. */
@@ -39,7 +41,7 @@ public abstract class AbstractContainerScreenMixin {
 		Hud.render(g, Minecraft.getInstance().getWindow().getGuiScaledWidth(), true);
 	}
 
-	/** P ueber einem gruenen Angebot: kaufen und bestaetigen. */
+	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void ahh$buy(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		if (event.key() != 80) return; // GLFW_KEY_P
