@@ -4,13 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -166,17 +165,9 @@ public final class Buyer {
 		int sc = 0;
 		if (NEGATIVE.matcher(n).matches()) sc -= 200;
 		if (POSITIVE.matcher(n).matches()) sc += 100;
-		Item i = st.getItem();
-		if (i == Items.LIME_STAINED_GLASS_PANE || i == Items.LIME_STAINED_GLASS || i == Items.LIME_CONCRETE
-				|| i == Items.LIME_WOOL || i == Items.LIME_TERRACOTTA || i == Items.GREEN_STAINED_GLASS_PANE
-				|| i == Items.GREEN_STAINED_GLASS || i == Items.GREEN_CONCRETE || i == Items.GREEN_WOOL
-				|| i == Items.GREEN_TERRACOTTA || i == Items.EMERALD_BLOCK || i == Items.EMERALD) {
-			sc += 50;
-		}
-		if (i == Items.RED_STAINED_GLASS_PANE || i == Items.RED_STAINED_GLASS || i == Items.RED_CONCRETE
-				|| i == Items.RED_WOOL || i == Items.RED_TERRACOTTA || i == Items.BARRIER) {
-			sc -= 50;
-		}
+		String path = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+		if (path.startsWith("lime_") || path.startsWith("green_") || path.startsWith("emerald")) sc += 50;
+		if (path.startsWith("red_") || path.equals("barrier")) sc -= 50;
 		return sc;
 	}
 
