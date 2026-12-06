@@ -28,7 +28,13 @@ jobs:
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Bauen
-        run: gradle build --stacktrace -Pfabric_api_version=${{ steps.api.outputs.version }}
+        run: |
+          for i in 1 2 3 4; do
+            gradle build --stacktrace -Pfabric_api_version=${{ steps.api.outputs.version }} && exit 0
+            echo "Versuch $i fehlgeschlagen, warte kurz ..."
+            sleep $((i * 40))
+          done
+          exit 1
       - name: Mixin-Ziele pruefen
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
