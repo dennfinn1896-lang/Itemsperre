@@ -1,0 +1,53 @@
+package de.ahh.mixin;
+
+import de.ahh.Buyer;
+import de.ahh.Hud;
+import de.ahh.Prices;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(AbstractContainerScreen.class)
+public abstract class AbstractContainerScreenMixin {
+	@Shadow
+	protected Slot hoveredSlot;
+
+	/** Gruener Hintergrund fuer Angebote unter deinem Preis. */
+	@Inject(method = "extractSlot", at = @At("HEAD"))
+	private void ahh$highlight(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+		if (slot.container instanceof Inventory) return;
+		ItemStack stack = slot.getItem();
+		if (stack.isEmpty() || !Prices.isUnderLimit(stack)) return;
+		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xC000DD33);
+	}
+
+	/** Kaufanzeige oben rechts. */
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void ahh$hud(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+		Hud.render(g, Minecraft.getInstance().getWindow().getGuiScaledWidth(), true);
+	}
+
+	/** P ueber einem gruenen Angebot: kaufen und bestaetigen. */
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	private void ahh$buy(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		if (event.key() != 80) return; // GLFW_KEY_P
+		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
+		if (self instanceof CreativeModeInventoryScreen) return;
+		if (self.getFocused() instanceof EditBox) return;
+		if (Buyer.tryStart(Minecraft.getInstance(), self, this.hoveredSlot)) {
+			cir.setReturnValue(true);
+		}
+	}
+}

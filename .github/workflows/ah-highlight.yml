@@ -1,0 +1,47 @@
+name: AH Highlight bauen
+on:
+  push:
+    branches: [ah-highlight]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ah-highlight
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - name: Neueste Fabric API fuer 26.2 suchen
+        id: api
+        run: |
+          v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -E '\+26\.2$' | sort -V | tail -1)
+          echo "Fabric API: $v"
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Bauen
+        run: gradle build --stacktrace -Pfabric_api_version=${{ steps.api.outputs.version }}
+      - name: Mixin-Ziele pruefen
+        run: |
+          jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
+          javap -p -s -classpath "$jars" net.minecraft.client.gui.screens.inventory.AbstractContainerScreen > acs.txt
+          grep -A1 -E ' (extractSlot|extractRenderState|keyPressed)\(' acs.txt || true
+          grep -E 'hoveredSlot' acs.txt || true
+          grep -q 'extractSlot(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.world.inventory.Slot, int, int)' acs.txt
+          grep -q 'keyPressed(net.minecraft.client.input.KeyEvent)' acs.txt
+          grep -q 'net.minecraft.world.inventory.Slot hoveredSlot' acs.txt
+      - name: .jar veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la build/libs
+          jar=$(ls build/libs/ah-highlight-*.jar | grep -v -- '-sources' | head -1)
+          gh release create "ah-highlight-${{ github.run_number }}" "$jar" --target "${{ github.sha }}" --title "AH Highlight (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.2. Benoetigt Fabric API. O = Menue, P = Angebot unter der Maus kaufen und bestaetigen." --latest=false

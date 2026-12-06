@@ -1,0 +1,84 @@
+package de.ahh;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Speichert alles in config/ahhighlight*.json (gleiche Dateien wie die alte Version). */
+public final class Config {
+	/** Item-ID -> Hoechstpreis pro Stueck. */
+	public static Map<String, Double> limits = new LinkedHashMap<>();
+	/** Item-ID oder Spezial-Schluessel -> (Verzauberungs-ID -> Mindeststufe). */
+	public static Map<String, Map<String, Integer>> requiredEnchantments = new LinkedHashMap<>();
+	public static Map<String, SpecialItemRule> specialItems = new LinkedHashMap<>();
+	public static List<PurchaseRecord> recentPurchases = new ArrayList<>();
+	public static boolean enabled = true;
+
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
+	private static final String F_LIMITS = "ahhighlight.json";
+	private static final String F_SETTINGS = "ahhighlight-settings.json";
+	private static final String F_ENCH = "ahhighlight-enchantments.json";
+	private static final String F_SPECIAL = "ahhighlight-special-items.json";
+	private static final String F_PURCHASES = "ahhighlight-purchases.json";
+
+	private static final class Settings {
+		boolean enabled = true;
+	}
+
+	private Config() {}
+
+	@SuppressWarnings("unchecked")
+	private static <T> T read(String file, Type type, T fallback) {
+		try {
+			Path p = DIR.resolve(file);
+			if (Files.exists(p)) {
+				T v = (T) GSON.fromJson(Files.readString(p), type);
+				if (v != null) return v;
+			}
+		} catch (Exception e) {
+			System.err.println("[AH Highlight] Konnte " + file + " nicht lesen: " + e);
+		}
+		return fallback;
+	}
+
+	private static void write(String file, Object data) {
+		try {
+			Files.createDirectories(DIR);
+			Files.writeString(DIR.resolve(file), GSON.toJson(data));
+		} catch (Exception e) {
+			System.err.println("[AH Highlight] Konnte " + file + " nicht speichern: " + e);
+		}
+	}
+
+	public static void load() {
+		limits = read(F_LIMITS, new TypeToken<LinkedHashMap<String, Double>>() {}.getType(), new LinkedHashMap<>());
+		requiredEnchantments = read(F_ENCH,
+				new TypeToken<LinkedHashMap<String, LinkedHashMap<String, Integer>>>() {}.getType(), new LinkedHashMap<>());
+		specialItems = read(F_SPECIAL,
+				new TypeToken<LinkedHashMap<String, SpecialItemRule>>() {}.getType(), new LinkedHashMap<>());
+		recentPurchases = read(F_PURCHASES,
+				new TypeToken<ArrayList<PurchaseRecord>>() {}.getType(), new ArrayList<>());
+		enabled = read(F_SETTINGS, Settings.class, new Settings()).enabled;
+	}
+
+	public static void saveLimits() { write(F_LIMITS, limits); }
+	public static void saveEnchantments() { write(F_ENCH, requiredEnchantments); }
+	public static void saveSpecialItems() { write(F_SPECIAL, specialItems); }
+	public static void savePurchases() { write(F_PURCHASES, recentPurchases); }
+
+	public static void saveSettings() {
+		Settings s = new Settings();
+		s.enabled = enabled;
+		write(F_SETTINGS, s);
+	}
+}
