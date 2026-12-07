@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /** Anzeige oben rechts: Statusmeldung und die letzten Kaeufe mit bezahltem Preis. */
 public final class Hud {
-	private static final int WIDTH = 200;
+	private static final int WIDTH = 150;
 	private static String status = "";
 	private static long statusUntil;
 
@@ -48,22 +48,23 @@ public final class Hud {
 		if (rows.isEmpty() && !showStatus) return;
 
 		Font font = Minecraft.getInstance().font;
-		int h = 16 + (showStatus ? 13 : 0) + rows.size() * 22 + 3;
-		int x = screenWidth - WIDTH - 6;
-		int y = 6;
-		g.fill(x, y, x + WIDTH, y + h, 0xD0101010);
-		g.fill(x, y, x + WIDTH, y + 1, 0xFF22AA33);
-		g.text(font, "Letzte Käufe", x + 6, y + 5, 0xFFFFFFFF);
-		int cy = y + 16;
+		int h = 5 + (showStatus ? 11 : 0) + rows.size() * 11 + 1;
+		int x = screenWidth - WIDTH - 4;
+		int y = 4;
+		g.fill(x, y, x + WIDTH, y + h, 0xB0101010);
+		g.fill(x, y, x + 1, y + h, 0xFF22AA33);
+		int cy = y + 4;
 		if (showStatus) {
-			g.text(font, font.plainSubstrByWidth(status, WIDTH - 12), x + 6, cy, 0xFFFFDD55);
-			cy += 13;
+			g.text(font, font.plainSubstrByWidth(status, WIDTH - 8), x + 4, cy, 0xFFFFDD55);
+			cy += 11;
 		}
 		for (PurchaseRecord r : rows) {
+			String price = "$" + money(r.displayedTotal());
 			String name = (r.count > 1 ? r.count + "x " : "") + r.name;
-			g.text(font, font.plainSubstrByWidth(name, WIDTH - 12), x + 6, cy, 0xFFFFFFFF);
-			g.text(font, "bezahlt $" + money(r.displayedTotal()), x + 6, cy + 10, 0xFF80FF80);
-			cy += 22;
+			int nameW = WIDTH - 12 - font.width(price);
+			g.text(font, font.plainSubstrByWidth(name, nameW), x + 4, cy, 0xFFFFFFFF);
+			g.text(font, price, x + WIDTH - 4 - font.width(price), cy, 0xFF80FF80);
+			cy += 11;
 		}
 	}
 }
