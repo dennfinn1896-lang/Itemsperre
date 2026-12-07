@@ -3,7 +3,6 @@
   "package": "de.hugosmp.hugodrop.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "LocalPlayerMixin",
     "MultiPlayerGameModeMixin",
     "AbstractContainerScreenMixin"
   ],

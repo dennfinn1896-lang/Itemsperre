@@ -15,7 +15,7 @@ jobs:
           - mc: '1.21.11'
             dir: hugodrop/mc-1.21.11
             java: '25'
-            gradle: '8.14.3'
+            gradle: 'current'
             prop: fabric_version
           - mc: '26.2'
             dir: hugodrop/mc-26.2

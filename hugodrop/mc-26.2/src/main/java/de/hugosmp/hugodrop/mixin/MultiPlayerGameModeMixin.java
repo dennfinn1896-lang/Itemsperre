@@ -62,17 +62,9 @@ public abstract class MultiPlayerGameModeMixin {
 	}
 
 	/** Armor Stand: geschuetztes Item in der Hand kann nicht daraufgelegt/getauscht werden. */
-	@Inject(method = "interactAt", at = @At("HEAD"), cancellable = true)
-	private void hugodrop$blockArmorStandAt(Player player, Entity entity, EntityHitResult hit,
-											InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-		if (entity instanceof ArmorStand && ProtectedItems.isProtected(player.getItemInHand(hand))) {
-			cir.setReturnValue(InteractionResult.FAIL);
-		}
-	}
-
 	@Inject(method = "interact", at = @At("HEAD"), cancellable = true)
-	private void hugodrop$blockArmorStand(Player player, Entity entity, InteractionHand hand,
-										  CallbackInfoReturnable<InteractionResult> cir) {
+	private void hugodrop$blockArmorStand(Player player, Entity entity, EntityHitResult hit,
+										  InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		if (entity instanceof ArmorStand && ProtectedItems.isProtected(player.getItemInHand(hand))) {
 			cir.setReturnValue(InteractionResult.FAIL);
 		}
