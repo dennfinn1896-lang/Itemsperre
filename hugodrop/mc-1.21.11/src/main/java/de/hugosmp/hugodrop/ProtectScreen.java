@@ -32,6 +32,13 @@ public class ProtectScreen extends Screen {
         super(Text.translatable("screen.hugodrop.title"));
     }
 
+    private static void border(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x, y, x + w, y + 1, color);
+        ctx.fill(x, y + h - 1, x + w, y + h, color);
+        ctx.fill(x, y, x + 1, y + h, color);
+        ctx.fill(x + w - 1, y, x + w, y + h, color);
+    }
+
     @Override
     protected void init() {
         cells.clear();
@@ -63,7 +70,7 @@ public class ProtectScreen extends Screen {
         super.renderBackground(ctx, mouseX, mouseY, delta);
 
         ctx.fill(px, py, px + pw, py + ph, COL_PANEL);
-        ctx.drawBorder(px, py, pw, ph, COL_PANEL_BORDER);
+        border(ctx, px, py, pw, ph, COL_PANEL_BORDER);
 
         ctx.drawTextWithShadow(textRenderer, title, px + 10, py + 10, 0xFFFFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.hugodrop.subtitle"),
@@ -86,7 +93,7 @@ public class ProtectScreen extends Screen {
                     && mouseY >= c.by() && mouseY < c.by() + BTN_H;
 
             ctx.fill(c.bx(), c.by(), c.bx() + BTN_W, c.by() + BTN_H, on ? COL_ON_FILL : COL_OFF_FILL);
-            ctx.drawBorder(c.bx(), c.by(), BTN_W, BTN_H,
+            border(ctx, c.bx(), c.by(), BTN_W, BTN_H,
                     hover ? 0xFFFFFFFF : (on ? COL_ON_BORDER : COL_OFF_BORDER));
             ctx.drawCenteredTextWithShadow(textRenderer,
                     Text.translatable(on ? "screen.hugodrop.on" : "screen.hugodrop.off"),
