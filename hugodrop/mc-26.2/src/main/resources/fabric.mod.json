@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "hugodrop",
+  "version": "${version}",
+  "name": "Hugo Drop-Schutz",
+  "description": "Wähle Items aus, die du nicht mehr droppen kannst (Q, Strg+Q, Inventar). Clientseitig.",
+  "authors": ["Du"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["de.hugosmp.hugodrop.HugoDropClient"] },
+  "mixins": ["hugodrop.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

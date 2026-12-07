@@ -1,0 +1,78 @@
+name: HugoDrop bauen
+on:
+  push:
+    branches: [hugodrop]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '1.21.11'
+            dir: hugodrop/mc-1.21.11
+            java: '21'
+            gradle: '8.14.3'
+            prop: fabric_version
+          - mc: '26.2'
+            dir: hugodrop/mc-26.2
+            java: '25'
+            gradle: 'current'
+            prop: fabric_api_version
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle }}
+      - name: Neueste Fabric API suchen
+        id: api
+        run: |
+          v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -E '\+${{ matrix.mc }}$' | sort -V | tail -1)
+          echo "Fabric API: $v"
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Bauen
+        run: |
+          for i in 1 2 3 4; do
+            gradle build --stacktrace -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
+            echo "Versuch $i fehlgeschlagen, warte kurz ..."
+            sleep $((i * 40))
+          done
+          exit 1
+      - name: Signaturen der Mixin-Ziele (zur Kontrolle)
+        if: always()
+        run: |
+          jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
+          for c in net.minecraft.client.player.LocalPlayer net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.client.gui.screens.inventory.AbstractContainerScreen; do
+            echo "== $c"; javap -p -s -classpath "$jars" $c 2>/dev/null | grep -E ' (drop|handleContainerInput|interact|interactAt|extractSlot)\(' || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.mc }}
+          path: ${{ matrix.dir }}/build/libs/hugodrop-*.jar
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - name: veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la jars
+          files=$(ls jars/hugodrop-*.jar | grep -v -- '-sources')
+          gh release create "hugodrop-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "HugoDrop (Build ${{ github.run_number }})" --notes "Item Protect fuer Fabric: je eine JAR fuer Minecraft 1.21.11 und 26.2. Benoetigt Fabric API. Taste K = Menue." --latest=false
