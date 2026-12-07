@@ -22,6 +22,12 @@ public final class Config {
 	public static Map<String, SpecialItemRule> specialItems = new LinkedHashMap<>();
 	public static List<PurchaseRecord> recentPurchases = new ArrayList<>();
 	public static boolean enabled = true;
+	/** Auto-Kaufen: P startet/stoppt in der Auktion das automatische Aktualisieren und Kaufen. */
+	public static boolean autoBuy = false;
+	/** Ticks zwischen zwei Aktualisierungen (20 Ticks = 1 Sekunde). */
+	public static int autoDelay = 20;
+	/** Nach so vielen automatischen Kaeufen stoppt der Auto-Modus. */
+	public static int autoMax = 10;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
@@ -33,6 +39,9 @@ public final class Config {
 
 	private static final class Settings {
 		boolean enabled = true;
+		boolean autoBuy = false;
+		int autoDelay = 20;
+		int autoMax = 10;
 	}
 
 	private Config() {}
@@ -68,7 +77,11 @@ public final class Config {
 				new TypeToken<LinkedHashMap<String, SpecialItemRule>>() {}.getType(), new LinkedHashMap<>());
 		recentPurchases = read(F_PURCHASES,
 				new TypeToken<ArrayList<PurchaseRecord>>() {}.getType(), new ArrayList<>());
-		enabled = read(F_SETTINGS, Settings.class, new Settings()).enabled;
+		Settings st = read(F_SETTINGS, Settings.class, new Settings());
+		enabled = st.enabled;
+		autoBuy = st.autoBuy;
+		autoDelay = Math.max(10, st.autoDelay);
+		autoMax = Math.max(1, st.autoMax);
 		loadPresets();
 	}
 
@@ -105,6 +118,9 @@ public final class Config {
 	public static void saveSettings() {
 		Settings s = new Settings();
 		s.enabled = enabled;
+		s.autoBuy = autoBuy;
+		s.autoDelay = autoDelay;
+		s.autoMax = autoMax;
 		write(F_SETTINGS, s);
 	}
 }

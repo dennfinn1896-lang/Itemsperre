@@ -16,8 +16,9 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Kauft EIN Angebot pro Tastendruck: P ueber dem Angebot -> Angebot anklicken -> Bestaetigung anklicken
- * -> warten bis das Item im Inventar ist -> Preis oben rechts anzeigen.
+ * Kauft Angebote: P ueber einem Angebot kauft genau dieses, P sonst das mit dem meisten Profit.
+ * Mit "Auto-Kaufen" (Menue, Taste O) startet/stoppt P in der Auktion eine Schleife:
+ * Liste aktualisieren, bestes Angebot unter deinem Preis kaufen, bestaetigen, wiederholen.
  */
 public final class Buyer {
 	private enum State { IDLE, WAIT_SCREEN, WAIT_BUTTON, WAIT_ITEM }
@@ -29,92 +30,125 @@ public final class Buyer {
 	private static ItemStack offer = ItemStack.EMPTY;
 	private static double offerTotal;
 	private static int invBefore;
+	private static boolean offerAuto;
+
+	private static boolean autoRunning;
+	private static int autoBought;
+	private static int sinceRefresh;
+	private static int autoWait;
 
 	private static final Pattern NEGATIVE = Pattern.compile(
 			".*\\b(nein|no|cancel|abbrechen|abbruch|decline|zurück|zuruck|back|close|schließen)\\b.*");
 	private static final Pattern POSITIVE = Pattern.compile(
 			".*(bestätig|bestatig|confirm|kaufen|buy|accept|annehmen|\\bja\\b|\\byes\\b|zustimmen|purchase).*");
+	private static final Pattern REFRESH = Pattern.compile(
+			".*(aktualisier|refresh|reload|neu laden|neuladen|update).*");
 
 	private Buyer() {}
 
-	public static boolean isBusy() {
-		return state != State.IDLE;
+	public static boolean autoActive() {
+		return autoRunning;
 	}
+
+	public static int autoBought() {
+		return autoBought;
+	}
+
+	// ---------------------------------------------------------------- Taste P
 
 	/** Gibt true zurueck, wenn die Taste verbraucht wurde. */
 	public static boolean tryStart(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
 		if (mc.player == null || mc.gameMode == null) return false;
+		AbstractContainerMenu menu = screen.getMenu();
+
+		// Auto-Modus: P schaltet die Schleife um (nur in einer Liste mit Preisen)
+		if (Config.autoBuy && hasOffers(menu)) {
+			if (autoRunning) {
+				stopAuto("Auto-Kauf gestoppt.");
+			} else if (!Config.enabled) {
+				Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
+			} else {
+				autoRunning = true;
+				autoBought = 0;
+				sinceRefresh = Config.autoDelay;
+				autoWait = 0;
+				Hud.setStatus("Auto-Kauf gestartet. P = Stop.");
+			}
+			return true;
+		}
+
 		Slot slot = hovered;
 		boolean hoveredOffer = hovered != null && !(hovered.container instanceof Inventory)
 				&& !hovered.getItem().isEmpty() && Prices.totalPrice(hovered.getItem()) >= 0;
 		boolean pickBest = !hoveredOffer;
 
 		if (pickBest) {
-			// Maus nicht auf einem Angebot: das Angebot mit dem meisten Profit waehlen
-			Slot best = null;
-			double bestProfit = -1;
-			boolean anyPriced = false;
-			for (Slot s : screen.getMenu().slots) {
-				if (s.container instanceof Inventory) continue;
-				ItemStack st = s.getItem();
-				if (st.isEmpty() || Prices.totalPrice(st) < 0) continue;
-				anyPriced = true;
-				double p = Prices.profit(st);
-				if (p > bestProfit) {
-					bestProfit = p;
-					best = s;
-				}
-			}
-			if (!anyPriced) return false; // keine Auktionsliste -> P normal weiterverarbeiten
+			if (!hasOffers(menu)) return false; // keine Auktionsliste -> P normal weiterverarbeiten
 			if (!Config.enabled) {
 				Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
 				return true;
 			}
-			if (best == null) {
+			slot = bestOffer(menu);
+			if (slot == null) {
 				Hud.setStatus("Kein Angebot unter deinem Preis auf dieser Seite.");
 				return true;
 			}
-			slot = best;
 		}
+		begin(mc, screen, slot, pickBest, false);
+		return true;
+	}
 
+	// ---------------------------------------------------------------- Kauf starten
+
+	/** Startet einen Kauf. Gibt false zurueck, wenn er nicht gestartet wurde (Meldung steht oben rechts). */
+	private static boolean begin(Minecraft mc, AbstractContainerScreen<?> screen, Slot slot, boolean best, boolean auto) {
 		ItemStack stack = slot.getItem();
 		double total = Prices.totalPrice(stack);
 
 		if (!Config.enabled) {
 			Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
-			return true;
+			return false;
 		}
 		if (state != State.IDLE) {
 			Hud.setStatus("Ein Kauf läuft noch ...");
-			return true;
+			return false;
 		}
-		if (!Prices.isUnderLimit(stack)) {
+		if (total < 0 || !Prices.isUnderLimit(stack)) {
 			Hud.setStatus("Nicht kaufen: Angebot liegt nicht unter deinem Preis.");
-			return true;
+			return false;
 		}
 		if (!hasRoom(mc, stack)) {
 			Hud.setStatus("Inventar voll, Kauf abgebrochen.");
-			return true;
+			if (auto) stopAuto("Auto-Kauf beendet: Inventar voll.");
+			return false;
 		}
 		int pct = (int) Math.round(Prices.profit(stack) * 100);
 
 		offer = stack.copy();
 		offerTotal = total;
+		offerAuto = auto;
 		invBefore = countInInventory(mc, offer);
 		listingId = screen.getMenu().containerId;
 		listingTitle = screen.getTitle().getString();
 		click(mc, screen.getMenu(), slot);
 		state = State.WAIT_SCREEN;
 		ticks = 0;
-		Hud.setStatus((pickBest ? "Bestes Angebot: " : "Kaufe ") + offer.getHoverName().getString() + " für $" + Hud.money(total) + " (" + pct + " % unter deinem Preis) ...");
+		Hud.setStatus((best ? "Bestes Angebot: " : "Kaufe ") + offer.getHoverName().getString() + " für $"
+				+ Hud.money(total) + " (" + pct + " % unter deinem Preis) ...");
 		return true;
 	}
 
+	// ---------------------------------------------------------------- Tick
+
 	public static void tick(Minecraft mc) {
-		if (state == State.IDLE) return;
+		if (state == State.IDLE) {
+			if (autoRunning) autoStep(mc);
+			return;
+		}
 		LocalPlayer player = mc.player;
 		if (player == null || mc.gameMode == null || !Config.enabled) {
 			reset();
+			if (autoRunning) stopAuto(null);
 			return;
 		}
 		ticks++;
@@ -123,7 +157,13 @@ public final class Buyer {
 		if (countInInventory(mc, offer) >= invBefore + offer.getCount()) {
 			Hud.record(offer, offerTotal);
 			Hud.setStatus("Gekauft: " + offer.getHoverName().getString() + " für $" + Hud.money(offerTotal));
+			boolean wasAuto = offerAuto;
 			reset();
+			if (wasAuto && autoRunning) {
+				autoBought++;
+				sinceRefresh = 0;
+				if (autoBought >= Config.autoMax) stopAuto("Auto-Kauf beendet: " + autoBought + " Käufe (Limit).");
+			}
 			return;
 		}
 
@@ -137,14 +177,14 @@ public final class Buyer {
 					state = State.WAIT_BUTTON;
 					ticks = 0;
 				} else if (ticks > 40) {
-					fail("Keine Bestätigung erschienen. Angebot evtl. schon weg.");
+					fail("Keine Bestätigung erschienen. Angebot evtl. schon weg.", false);
 				}
 			}
 			case WAIT_BUTTON -> {
 				if (ticks < 3 || menu == null) return;
 				Slot confirm = findConfirm(menu);
 				if (confirm == null) {
-					if (ticks > 30) fail("Bestätigungsknopf nicht erkannt. Slots: " + describe(menu));
+					if (ticks > 30) fail("Bestätigungsknopf nicht erkannt. Slots: " + describe(menu), true);
 					return;
 				}
 				click(mc, menu, confirm);
@@ -153,25 +193,106 @@ public final class Buyer {
 				Hud.setStatus("Bestätigt, warte auf Item ...");
 			}
 			case WAIT_ITEM -> {
-				if (ticks > 60) fail("Bestätigt, aber das Item kam nicht im Inventar an.");
+				if (ticks > 60) fail("Bestätigt, aber das Item kam nicht im Inventar an.", true);
 			}
 			default -> { }
 		}
 	}
 
-	private static void fail(String msg) {
+	// ---------------------------------------------------------------- Auto-Schleife
+
+	private static void autoStep(Minecraft mc) {
+		if (mc.player == null || mc.gameMode == null) {
+			stopAuto(null);
+			return;
+		}
+		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+			stopAuto("Auto-Kauf beendet: Menü geschlossen.");
+			return;
+		}
+		AbstractContainerMenu menu = screen.getMenu();
+		if (!hasOffers(menu)) { // Liste laedt noch oder ist leer
+			if (++autoWait > 60) stopAuto("Auto-Kauf beendet: keine Angebote gefunden.");
+			return;
+		}
+		autoWait = 0;
+
+		Slot best = bestOffer(menu);
+		if (best != null) {
+			begin(mc, screen, best, true, true);
+			return;
+		}
+
+		sinceRefresh++;
+		if (sinceRefresh >= Math.max(10, Config.autoDelay)) {
+			Slot refresh = findRefresh(menu);
+			if (refresh == null) {
+				stopAuto("Aktualisieren-Knopf nicht erkannt. Slots: " + describe(menu));
+				return;
+			}
+			click(mc, menu, refresh);
+			sinceRefresh = 0;
+		}
+	}
+
+	private static void stopAuto(String msg) {
+		autoRunning = false;
+		if (msg != null) Hud.setStatus(msg);
+	}
+
+	private static void fail(String msg, boolean fatal) {
 		Hud.setStatus(msg);
 		reset();
+		if (fatal && autoRunning) stopAuto(msg);
 	}
 
 	private static void reset() {
 		state = State.IDLE;
 		ticks = 0;
 		offer = ItemStack.EMPTY;
+		offerAuto = false;
 	}
+
+	// ---------------------------------------------------------------- Helfer
 
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
+	}
+
+	private static boolean hasOffers(AbstractContainerMenu menu) {
+		for (Slot s : menu.slots) {
+			if (s.container instanceof Inventory) continue;
+			ItemStack st = s.getItem();
+			if (!st.isEmpty() && Prices.totalPrice(st) >= 0) return true;
+		}
+		return false;
+	}
+
+	/** Angebot mit dem meisten Profit (bei Gleichstand das weiter oben) oder null. */
+	private static Slot bestOffer(AbstractContainerMenu menu) {
+		Slot best = null;
+		double bestProfit = -1;
+		for (Slot s : menu.slots) {
+			if (s.container instanceof Inventory) continue;
+			ItemStack st = s.getItem();
+			if (st.isEmpty() || Prices.totalPrice(st) < 0) continue;
+			double p = Prices.profit(st);
+			if (p > bestProfit) {
+				bestProfit = p;
+				best = s;
+			}
+		}
+		return best;
+	}
+
+	private static Slot findRefresh(AbstractContainerMenu menu) {
+		for (Slot s : menu.slots) {
+			if (s.container instanceof Inventory) continue;
+			ItemStack st = s.getItem();
+			if (st.isEmpty()) continue;
+			if (REFRESH.matcher(st.getHoverName().getString().toLowerCase(Locale.ROOT)).matches()) return s;
+		}
+		return null;
 	}
 
 	/** Waehlt den Bestaetigungsknopf: Name (Bestaetigen/Confirm/Kaufen) oder gruenes Glas/Block. */

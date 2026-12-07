@@ -22,7 +22,7 @@ import java.util.Map;
 
 /** Mindest-Verzauberungen: Klick erhoeht die Stufe, nach der hoechsten Stufe wird sie entfernt. */
 public class EnchantmentScreen extends Screen {
-	private static final int TOP = 52;
+	private static final int TOP = 62;
 	private static final int ROW = 22;
 
 	private final Screen parent;
@@ -85,6 +85,11 @@ public class EnchantmentScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableOnly((g, mx, my, d) -> {
+			Ui.panel(g, this.width / 2 - 180, 6, 360, this.height - 12);
+			Ui.header(g, this.width / 2 - 180, 6, 360, 22);
+			g.text(this.font, "Verzauberungen", this.width / 2 - 172, 13, Ui.ACCENT);
+		});
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(this.width / 2 - 60, this.height - 28, 120, 20).build());
 	}
@@ -92,9 +97,8 @@ public class EnchantmentScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
-		g.centeredText(this.font, "Verzauberungen", this.width / 2, 10, 0xFFFFFFFF);
-		g.centeredText(this.font, new ItemStack(item).getHoverName(), this.width / 2, 24, 0xFFFFFFFF);
-		g.centeredText(this.font, "Klick erhöht die Mindeststufe; nach der Höchststufe wird sie entfernt", this.width / 2, 38, 0xFFBBBBBB);
+		g.centeredText(this.font, new ItemStack(item).getHoverName(), this.width / 2, 34, 0xFFFFFFFF);
+		g.centeredText(this.font, "Klick erhöht die Mindeststufe; nach der Höchststufe wird sie entfernt", this.width / 2, 46, 0xFF8E97AB);
 		if (available.isEmpty()) {
 			g.centeredText(this.font, "Keine passenden Verzauberungen gefunden", this.width / 2, TOP + 12, 0xFFCCCCCC);
 			return;
@@ -106,7 +110,8 @@ public class EnchantmentScreen extends Screen {
 			int y = TOP + r * ROW;
 			int lvl = level(e);
 			boolean hov = mx >= left() && mx < right() && my >= y && my < y + ROW - 2;
-			g.fill(left(), y, right(), y + ROW - 2, lvl > 0 ? 0x6022AA33 : hov ? 0x50FFFFFF : 0x30000000);
+			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
+			g.fill(left(), y, left() + 2, y + ROW - 2, lvl > 0 ? Ui.ACCENT : Ui.MUTED);
 			g.text(this.font, name(e), left() + 6, y + 7, 0xFFFFFFFF);
 			String t = lvl > 0 ? "ab Stufe " + lvl : "egal (max " + e.getMaxLevel() + ")";
 			g.text(this.font, t, right() - 6 - this.font.width(t), y + 7, lvl > 0 ? 0xFF80FF80 : 0xFFAAAAAA);

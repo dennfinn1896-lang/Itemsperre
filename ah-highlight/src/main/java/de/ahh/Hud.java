@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Anzeige oben rechts: Statusmeldung und die letzten Kaeufe mit bezahltem Preis. */
+/** Kompakte Anzeige oben rechts: Auto-Status, Statusmeldung und die letzten Kaeufe. */
 public final class Hud {
 	private static final int WIDTH = 150;
 	private static String status = "";
@@ -40,30 +40,41 @@ public final class Hud {
 	public static void render(GuiGraphicsExtractor g, int screenWidth, boolean inScreen) {
 		long now = System.currentTimeMillis();
 		boolean showStatus = !status.isEmpty() && now < statusUntil;
+		boolean auto = Buyer.autoActive();
 		List<PurchaseRecord> rows = new ArrayList<>();
 		for (int i = Config.recentPurchases.size() - 1; i >= 0 && rows.size() < (inScreen ? 5 : 3); i--) {
 			PurchaseRecord r = Config.recentPurchases.get(i);
 			if (inScreen || now - r.timestamp < 20_000) rows.add(r);
 		}
-		if (rows.isEmpty() && !showStatus) return;
+		if (rows.isEmpty() && !showStatus && !auto) return;
 
 		Font font = Minecraft.getInstance().font;
-		int h = 5 + (showStatus ? 11 : 0) + rows.size() * 11 + 1;
+		int lines = rows.size() + (showStatus ? 1 : 0) + (auto ? 1 : 0);
+		int h = 6 + lines * 11;
 		int x = screenWidth - WIDTH - 4;
 		int y = 4;
-		g.fill(x, y, x + WIDTH, y + h, 0xB0101010);
-		g.fill(x, y, x + 1, y + h, 0xFF22AA33);
+
+		g.fill(x + 2, y + 2, x + WIDTH + 2, y + h + 2, 0x55000000);          // Schatten
+		g.fill(x, y, x + WIDTH, y + h, 0xD0121520);                           // Flaeche
+		Ui.border(g, x, y, WIDTH, h, Ui.BORDER);
+		g.fill(x, y, x + 2, y + h, auto ? 0xFFFFA040 : Ui.ACCENT);            // Akzentbalken links
+
 		int cy = y + 4;
+		if (auto) {
+			int color = (now / 500) % 2 == 0 ? 0xFFFFA040 : 0xFFFFD080;
+			g.text(font, "AUTO  " + Buyer.autoBought() + "/" + Config.autoMax + "  (P = Stop)", x + 6, cy, color);
+			cy += 11;
+		}
 		if (showStatus) {
-			g.text(font, font.plainSubstrByWidth(status, WIDTH - 8), x + 4, cy, 0xFFFFDD55);
+			g.text(font, font.plainSubstrByWidth(status, WIDTH - 10), x + 6, cy, 0xFFFFDD55);
 			cy += 11;
 		}
 		for (PurchaseRecord r : rows) {
 			String price = "$" + money(r.displayedTotal());
 			String name = (r.count > 1 ? r.count + "x " : "") + r.name;
-			int nameW = WIDTH - 12 - font.width(price);
-			g.text(font, font.plainSubstrByWidth(name, nameW), x + 4, cy, 0xFFFFFFFF);
-			g.text(font, price, x + WIDTH - 4 - font.width(price), cy, 0xFF80FF80);
+			int nameW = WIDTH - 16 - font.width(price);
+			g.text(font, font.plainSubstrByWidth(name, nameW), x + 6, cy, Ui.TEXT);
+			g.text(font, price, x + WIDTH - 4 - font.width(price), cy, 0xFF7CF2A6);
 			cy += 11;
 		}
 	}

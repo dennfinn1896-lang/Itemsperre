@@ -48,7 +48,14 @@ public class PriceScreen extends Screen {
 	@Override
 	protected void init() {
 		int cx = this.width / 2;
-		int y0 = this.height / 2 - 40;
+		int y0 = this.height / 2 - 28;
+		addRenderableOnly((g, mx, my, d) -> {
+			Ui.panel(g, cx - 124, y0 - 76, 248, 196);
+			Ui.header(g, cx - 124, y0 - 76, 248, 22);
+			g.text(this.font, "Preis einstellen", cx - 116, y0 - 69, Ui.ACCENT);
+			g.fill(cx - 11, y0 - 53, cx + 11, y0 - 31, Ui.BORDER);
+			g.fill(cx - 10, y0 - 52, cx + 10, y0 - 32, 0xFF0C0E14);
+		});
 
 		price = new EditBox(this.font, cx - 100, y0, 200, 20, Component.literal("Preis"));
 		price.setHint(Component.literal("z. B. 25M oder 500k"));
@@ -117,10 +124,10 @@ public class PriceScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
 		int cx = this.width / 2;
-		int y0 = this.height / 2 - 40;
+		int y0 = this.height / 2 - 28;
 		g.item(stack, cx - 8, y0 - 50);
-		g.centeredText(this.font, rule != null ? rule.label() : stack.getHoverName().getString(), cx, y0 - 28, 0xFFFFFFFF);
-		g.centeredText(this.font, "Grün ab diesem Stückpreis und darunter", cx, y0 - 16, 0xFFAAAAAA);
+		g.centeredText(this.font, rule != null ? rule.label() : stack.getHoverName().getString(), cx, y0 - 27, 0xFFFFFFFF);
+		g.centeredText(this.font, "Angebote bis zu diesem Stückpreis werden markiert", cx, y0 - 16, 0xFF8E97AB);
 
 		if (!error.isEmpty()) {
 			g.centeredText(this.font, error, cx, y0 + 25, 0xFFFF6666);

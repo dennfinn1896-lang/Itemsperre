@@ -54,6 +54,14 @@ public final class Prices {
 		return profit(stack) >= 0;
 	}
 
+	/** Reine Farbe (ohne Transparenz) nach Profit. */
+	public static int rgb(double profit) {
+		if (profit >= 0.75) return 0xFF2D2D;
+		if (profit >= 0.50) return 0xFF8A1A;
+		if (profit >= 0.25) return 0xFFE02E;
+		return 0x2BD66B;
+	}
+
 	/** Farbe nach Profit: Gruen = knapp unter deinem Preis, Gelb ab 25 %, Orange ab 50 %, Rot ab 75 %. */
 	public static int color(double profit) {
 		if (profit >= 0.75) return 0xC0FF2222;

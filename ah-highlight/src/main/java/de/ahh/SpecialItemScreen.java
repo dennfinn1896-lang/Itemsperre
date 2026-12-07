@@ -15,7 +15,7 @@ import java.util.List;
 
 /** Liste deiner Spezialitems: Klick = Preis aendern, X = loeschen. */
 public class SpecialItemScreen extends Screen {
-	private static final int TOP = 54;
+	private static final int TOP = 62;
 	private static final int ROW = 24;
 
 	private final Screen parent;
@@ -44,6 +44,11 @@ public class SpecialItemScreen extends Screen {
 
 	@Override
 	protected void init() {
+		addRenderableOnly((g, mx, my, d) -> {
+			Ui.panel(g, this.width / 2 - 180, 6, 360, this.height - 12);
+			Ui.header(g, this.width / 2 - 180, 6, 360, 22);
+			g.text(this.font, "Spezialitems", this.width / 2 - 172, 13, Ui.ACCENT);
+		});
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(this.width / 2 - 60, this.height - 28, 120, 20).build());
 	}
@@ -51,9 +56,8 @@ public class SpecialItemScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
-		g.centeredText(this.font, "Spezialitems", this.width / 2, 10, 0xFFFFFFFF);
-		g.centeredText(this.font, "Spezialitems: „Aus Hand hinzufügen“ mit Item in der Haupthand", this.width / 2, 28, 0xFFBBBBBB);
-		g.centeredText(this.font, "Klick = Preis ändern, X = löschen", this.width / 2, 40, 0xFFBBBBBB);
+		g.centeredText(this.font, "Spezialitems: „Aus Hand hinzufügen“ mit Item in der Haupthand", this.width / 2, 34, 0xFF8E97AB);
+		g.centeredText(this.font, "Klick = Preis ändern, X = löschen", this.width / 2, 46, 0xFF8E97AB);
 
 		List<SpecialItemRule> rules = rules();
 		if (rules.isEmpty()) {
@@ -66,7 +70,8 @@ public class SpecialItemScreen extends Screen {
 			SpecialItemRule rule = rules.get(i);
 			int y = TOP + r * ROW;
 			boolean hov = mx >= left() && mx < right() && my >= y && my < y + ROW - 2;
-			g.fill(left(), y, right(), y + ROW - 2, hov ? 0x6022AA33 : 0x40000000);
+			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
+			g.fill(left(), y, left() + 2, y + ROW - 2, rule.limit > 0 ? Ui.ACCENT : Ui.MUTED);
 			g.item(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rule.itemId))), left() + 4, y + 3);
 			g.text(this.font, this.font.plainSubstrByWidth(rule.label(), 190), left() + 28, y + 8, 0xFFFFFFFF);
 			String t = rule.limit > 0 ? "bis " + Hud.money(rule.limit) : "kein Preis";

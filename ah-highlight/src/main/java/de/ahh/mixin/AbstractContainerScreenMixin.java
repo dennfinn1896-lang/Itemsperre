@@ -32,7 +32,13 @@ public abstract class AbstractContainerScreenMixin {
 		if (stack.isEmpty()) return;
 		double profit = Prices.profit(stack);
 		if (profit < 0) return;
-		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, Prices.color(profit));
+		int rgb = Prices.rgb(profit);
+		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x90000000 | rgb);
+		int edge = 0xFF000000 | rgb;
+		g.fill(slot.x - 1, slot.y - 1, slot.x + 17, slot.y, edge);
+		g.fill(slot.x - 1, slot.y + 16, slot.x + 17, slot.y + 17, edge);
+		g.fill(slot.x - 1, slot.y, slot.x, slot.y + 16, edge);
+		g.fill(slot.x + 16, slot.y, slot.x + 17, slot.y + 16, edge);
 	}
 
 	/** Kaufanzeige oben rechts. */

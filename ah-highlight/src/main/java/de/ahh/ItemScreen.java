@@ -1,5 +1,6 @@
 package de.ahh;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -17,10 +18,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Hauptmenue (Taste O): Item suchen, anklicken, Preis einstellen. */
+/** Hauptmenue (Taste O): Schalter, Item suchen, anklicken, Preis einstellen. */
 public class ItemScreen extends Screen {
-	private static final int TOP = 116;
+	private static final int TOP = 150;
 	private static final int ROW = 22;
+	private static final int[] MAXES = {1, 3, 5, 10, 25, 50, 100};
+	private static final int[] DELAYS = {10, 20, 40, 60, 100};
 
 	private record Entry(String id, String name, Item item, ItemStack stack) {}
 
@@ -36,10 +39,6 @@ public class ItemScreen extends Screen {
 	public ItemScreen() {
 		super(Component.literal("AH Highlight"));
 		this.scroll = lastScroll;
-	}
-
-	public void showNotice(String s) {
-		this.notice = s;
 	}
 
 	private static List<Entry> index() {
@@ -59,13 +58,44 @@ public class ItemScreen extends Screen {
 		return s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}:]+", " ").trim();
 	}
 
-	private static Component toggleLabel() {
-		return Component.literal("Mod: " + (Config.enabled ? "AN" : "AUS"));
+	private static Component onOff(String label, boolean on) {
+		return Component.literal(label + ": " + (on ? "AN" : "AUS")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
+	}
+
+	private static Component maxLabel() {
+		return Component.literal("Max. Käufe: " + Config.autoMax);
+	}
+
+	private static Component delayLabel() {
+		return Component.literal("Tempo: " + String.format(Locale.GERMANY, "%.1f s", Config.autoDelay / 20.0));
+	}
+
+	private static int next(int[] steps, int current) {
+		for (int s : steps) if (s > current) return s;
+		return steps[0];
+	}
+
+	private int left() {
+		return this.width / 2 - 150;
+	}
+
+	private int right() {
+		return this.width / 2 + 150;
 	}
 
 	@Override
 	protected void init() {
-		search = new EditBox(this.font, this.width / 2 - 120, 27, 240, 20, Component.literal("Suche"));
+		int cx = this.width / 2;
+
+		addRenderableOnly((g, mx, my, d) -> {
+			Ui.panel(g, cx - 170, 6, 340, this.height - 12);
+			Ui.header(g, cx - 170, 6, 340, 22);
+			g.text(this.font, "AH Highlight", cx - 162, 13, Ui.ACCENT);
+			String hint = "Taste O";
+			g.text(this.font, hint, cx + 162 - this.font.width(hint), 13, Ui.MUTED);
+		});
+
+		search = new EditBox(this.font, left(), 34, 300, 20, Component.literal("Suche"));
 		search.setHint(Component.literal("Item suchen..."));
 		search.setValue(lastSearch);
 		search.setResponder(s -> {
@@ -75,18 +105,36 @@ public class ItemScreen extends Screen {
 		});
 		addRenderableWidget(search);
 
-		addRenderableWidget(Button.builder(toggleLabel(), b -> {
+		addRenderableWidget(Button.builder(onOff("Mod", Config.enabled), b -> {
 			Config.enabled = !Config.enabled;
 			Config.saveSettings();
-			b.setMessage(toggleLabel());
-		}).bounds(this.width / 2 - 70, 52, 140, 20).build());
+			b.setMessage(onOff("Mod", Config.enabled));
+		}).bounds(left(), 58, 148, 20).build());
+
+		addRenderableWidget(Button.builder(onOff("Auto-Kaufen", Config.autoBuy), b -> {
+			Config.autoBuy = !Config.autoBuy;
+			Config.saveSettings();
+			b.setMessage(onOff("Auto-Kaufen", Config.autoBuy));
+		}).bounds(left() + 152, 58, 148, 20).build());
+
+		addRenderableWidget(Button.builder(maxLabel(), b -> {
+			Config.autoMax = next(MAXES, Config.autoMax);
+			Config.saveSettings();
+			b.setMessage(maxLabel());
+		}).bounds(left(), 82, 148, 20).build());
+
+		addRenderableWidget(Button.builder(delayLabel(), b -> {
+			Config.autoDelay = next(DELAYS, Config.autoDelay);
+			Config.saveSettings();
+			b.setMessage(delayLabel());
+		}).bounds(left() + 152, 82, 148, 20).build());
 
 		addRenderableWidget(Button.builder(Component.literal("Spezialitems"),
 				b -> Minecraft.getInstance().setScreenAndShow(new SpecialItemScreen(this)))
-				.bounds(this.width / 2 - 154, 78, 148, 20).build());
+				.bounds(left(), 106, 148, 20).build());
 
-		addRenderableWidget(Button.builder(Component.literal("Spezialitem aus Hand hinzufügen"), b -> addFromHand())
-				.bounds(this.width / 2 + 6, 78, 190, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Aus Hand hinzufügen"), b -> addFromHand())
+				.bounds(left() + 152, 106, 148, 20).build());
 
 		setInitialFocus(search);
 		filter();
@@ -124,14 +172,6 @@ public class ItemScreen extends Screen {
 		return Math.max(0, shown.size() - rows());
 	}
 
-	private int left() {
-		return this.width / 2 - 160;
-	}
-
-	private int right() {
-		return this.width / 2 + 160;
-	}
-
 	private Entry at(double mx, double my) {
 		if (mx < left() || mx >= right() || my < TOP) return null;
 		int r = (int) ((my - TOP) / ROW);
@@ -143,8 +183,18 @@ public class ItemScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
-		g.centeredText(this.font, "AH Highlight", this.width / 2, 10, 0xFFFFFFFF);
-		g.centeredText(this.font, "Klicke ein Item an, um den Grenzpreis einzustellen", this.width / 2, 103, 0xFFBBBBBB);
+
+		// Legende der Profit-Farben
+		int ly = 132;
+		g.text(this.font, "Profit:", left(), ly, Ui.MUTED);
+		String[] labels = {"bis 25 %", "ab 25 %", "ab 50 %", "ab 75 %"};
+		double[] samples = {0.1, 0.3, 0.6, 0.9};
+		int lx = left() + 40;
+		for (int i = 0; i < 4; i++) {
+			g.fill(lx, ly, lx + 8, ly + 8, 0xFF000000 | Prices.rgb(samples[i]));
+			g.text(this.font, labels[i], lx + 11, ly, Ui.TEXT);
+			lx += 14 + this.font.width(labels[i]) + 8;
+		}
 
 		Entry hover = at(mx, my);
 		for (int r = 0; r < rows(); r++) {
@@ -154,19 +204,20 @@ public class ItemScreen extends Screen {
 			int y = TOP + r * ROW;
 			Double limit = Config.limits.get(e.id());
 			boolean hov = e == hover;
-			g.fill(left(), y, right(), y + ROW - 2, limit != null ? 0x6022AA33 : hov ? 0x50FFFFFF : 0x30000000);
-			g.item(e.stack(), left() + 3, y + 2);
-			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 170), left() + 26, y + 7, 0xFFFFFFFF);
+			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
+			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.ACCENT : 0xFF2E3547);
+			g.item(e.stack(), left() + 6, y + 2);
+			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 170), left() + 28, y + 7, Ui.TEXT);
 			String right = limit != null ? "bis " + Hud.money(limit) : hov ? "Preis einstellen" : "";
 			if (!right.isEmpty()) {
-				g.text(this.font, right, right() - 6 - this.font.width(right), y + 7, limit != null ? 0xFF80FF80 : 0xFFAAAAAA);
+				g.text(this.font, right, right() - 6 - this.font.width(right), y + 7, limit != null ? 0xFF7CF2A6 : Ui.MUTED);
 			}
 		}
 		if (shown.isEmpty()) {
-			g.centeredText(this.font, "Keine Items gefunden", this.width / 2, TOP + 10, 0xFFCCCCCC);
+			g.centeredText(this.font, "Keine Items gefunden", this.width / 2, TOP + 10, Ui.MUTED);
 		}
 		if (!notice.isEmpty()) {
-			g.centeredText(this.font, notice, this.width / 2, this.height - 12, 0xFFFF8888);
+			g.centeredText(this.font, notice, this.width / 2, this.height - 18, 0xFFFF8888);
 		}
 	}
 
