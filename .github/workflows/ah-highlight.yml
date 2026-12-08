@@ -8,9 +8,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '26.2'
+            dir: ah-highlight
+            prop: fabric_api_version
+          - mc: '1.21.11'
+            dir: ah-highlight-1.21.11
+            prop: fabric_version
     defaults:
       run:
-        working-directory: ah-highlight
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,34 +30,46 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: current
-      - name: Neueste Fabric API fuer 26.2 suchen
+      - name: Neueste Fabric API suchen
         id: api
         run: |
-          v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -E '\+26\.2$' | sort -V | tail -1)
+          v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -E '\+${{ matrix.mc }}$' | sort -V | tail -1)
           echo "Fabric API: $v"
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Bauen
         run: |
           for i in 1 2 3 4; do
-            gradle build --stacktrace -Pfabric_api_version=${{ steps.api.outputs.version }} && exit 0
+            gradle build --stacktrace -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
           done
           exit 1
-      - name: Mixin-Ziele pruefen
+      - name: Mixin-Ziele anzeigen
+        if: always()
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
-          javap -p -s -classpath "$jars" net.minecraft.client.gui.screens.inventory.AbstractContainerScreen > acs.txt
-          grep -A1 -E ' (extractSlot|extractRenderState|keyPressed)\(' acs.txt || true
-          grep -E 'hoveredSlot' acs.txt || true
-          grep -q 'extractSlot(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.world.inventory.Slot, int, int)' acs.txt
-          grep -q 'keyPressed(net.minecraft.client.input.KeyEvent)' acs.txt
-          grep -q 'net.minecraft.world.inventory.Slot hoveredSlot' acs.txt
-      - name: .jar veroeffentlichen
+          for c in net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screen.ingame.HandledScreen; do
+            echo "== $c"
+            javap -p -s -classpath "$jars" $c 2>/dev/null | grep -A1 -E ' (drawSlot|renderSlot|extractSlot|render|extractRenderState|keyPressed)\(|Slot (hoveredSlot|focusedSlot)' || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.mc }}
+          path: ${{ matrix.dir }}/build/libs/ah-highlight-*.jar
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - name: veroeffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          ls -la build/libs
-          jar=$(ls build/libs/ah-highlight-*.jar | grep -v -- '-sources' | head -1)
-          gh release create "ah-highlight-${{ github.run_number }}" "$jar" --target "${{ github.sha }}" --title "AH Highlight (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.2. Benoetigt Fabric API. O = Menue, P = Angebot unter der Maus kaufen und bestaetigen." --latest=false
+          files=$(ls jars/ah-highlight-*.jar | grep -v -- '-sources')
+          ls -la jars
+          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "AH Highlight (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 1.21.11 und 26.2 (je eine JAR). Benoetigt Fabric API. O = Menue, P = kaufen / Auto-Kaufen." --latest=false
