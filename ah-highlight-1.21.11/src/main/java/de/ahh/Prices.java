@@ -83,7 +83,7 @@ public final class Prices {
 
 	private static boolean has(ItemEnchantmentsComponent ench, String id, int level) {
 		if (ench == null || ench.isEmpty()) return false;
-		for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<RegistryEntry<Enchantment>> e : ench.entrySet()) {
+		for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<RegistryEntry<Enchantment>> e : ench.getEnchantmentEntries()) {
 			String eid = e.getKey().getKey().map(k -> k.getValue().toString()).orElse("");
 			if (eid.equals(id) && e.getIntValue() >= level) return true;
 		}

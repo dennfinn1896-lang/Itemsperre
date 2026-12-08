@@ -75,7 +75,7 @@ public class SpecialItemScreen extends Screen {
 			g.drawItem(new ItemStack(Registries.ITEM.get(Identifier.of(rule.itemId))), left() + 4, y + 3);
 			g.drawTextWithShadow(this.textRenderer, this.textRenderer.trimToWidth(rule.label(), 190), left() + 28, y + 8, 0xFFFFFFFF);
 			String t = rule.limit > 0 ? "bis " + Hud.money(rule.limit) : "kein Preis";
-			g.drawTextWithShadow(this.textRenderer, t, right() - 30 - this.textRenderer.width(t), y + 8, 0xFF80FF80);
+			g.drawTextWithShadow(this.textRenderer, t, right() - 30 - this.textRenderer.getWidth(t), y + 8, 0xFF80FF80);
 			g.drawTextWithShadow(this.textRenderer, "X", right() - 14, y + 8, 0xFFFF6666);
 		}
 	}

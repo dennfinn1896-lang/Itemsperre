@@ -114,7 +114,7 @@ public class EnchantmentScreen extends Screen {
 			g.fill(left(), y, left() + 2, y + ROW - 2, lvl > 0 ? Ui.ACCENT : Ui.MUTED);
 			g.drawTextWithShadow(this.textRenderer, name(e), left() + 6, y + 7, 0xFFFFFFFF);
 			String t = lvl > 0 ? "ab Stufe " + lvl : "egal (max " + e.getMaxLevel() + ")";
-			g.drawTextWithShadow(this.textRenderer, t, right() - 6 - this.textRenderer.width(t), y + 7, lvl > 0 ? 0xFF80FF80 : 0xFFAAAAAA);
+			g.drawTextWithShadow(this.textRenderer, t, right() - 6 - this.textRenderer.getWidth(t), y + 7, lvl > 0 ? 0xFF80FF80 : 0xFFAAAAAA);
 		}
 	}
 

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.registry.Registries;
-import net.minecraft.entity.player.PlayerPlayerInventory;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.screen.slot.Slot;
@@ -345,7 +345,7 @@ public final class Buyer {
 
 	private static int countInPlayerInventory(MinecraftClient mc, ItemStack target) {
 		if (mc.player == null || target.isEmpty()) return 0;
-		PlayerInventory inv = mc.player.getPlayerInventory();
+		PlayerInventory inv = mc.player.getInventory();
 		int total = 0;
 		for (int i = 0; i < inv.size(); i++) {
 			ItemStack s = inv.getStack(i);
@@ -356,7 +356,7 @@ public final class Buyer {
 
 	private static boolean hasRoom(MinecraftClient mc, ItemStack target) {
 		if (mc.player == null) return false;
-		PlayerInventory inv = mc.player.getPlayerInventory();
+		PlayerInventory inv = mc.player.getInventory();
 		int need = target.getCount();
 		for (int i = 0; i < 36 && i < inv.size(); i++) {
 			ItemStack s = inv.getStack(i);

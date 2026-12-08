@@ -92,7 +92,7 @@ public class ItemScreen extends Screen {
 			Ui.header(g, cx - 170, 6, 340, 22);
 			g.drawTextWithShadow(this.textRenderer, "AH Highlight", cx - 162, 13, Ui.ACCENT);
 			String hint = "Taste O";
-			g.drawTextWithShadow(this.textRenderer, hint, cx + 162 - this.textRenderer.width(hint), 13, Ui.MUTED);
+			g.drawTextWithShadow(this.textRenderer, hint, cx + 162 - this.textRenderer.getWidth(hint), 13, Ui.MUTED);
 		});
 
 		search = new TextFieldWidget(this.textRenderer, left(), 34, 300, 20, Text.literal("Suche"));
@@ -193,7 +193,7 @@ public class ItemScreen extends Screen {
 		for (int i = 0; i < 4; i++) {
 			g.fill(lx, ly, lx + 8, ly + 8, 0xFF000000 | Prices.rgb(samples[i]));
 			g.drawTextWithShadow(this.textRenderer, labels[i], lx + 11, ly, Ui.TEXT);
-			lx += 14 + this.textRenderer.width(labels[i]) + 8;
+			lx += 14 + this.textRenderer.getWidth(labels[i]) + 8;
 		}
 
 		Entry hover = at(mx, my);
@@ -210,7 +210,7 @@ public class ItemScreen extends Screen {
 			g.drawTextWithShadow(this.textRenderer, this.textRenderer.trimToWidth(e.name(), 170), left() + 28, y + 7, Ui.TEXT);
 			String right = limit != null ? "bis " + Hud.money(limit) : hov ? "Preis einstellen" : "";
 			if (!right.isEmpty()) {
-				g.drawTextWithShadow(this.textRenderer, right, right() - 6 - this.textRenderer.width(right), y + 7, limit != null ? 0xFF7CF2A6 : Ui.MUTED);
+				g.drawTextWithShadow(this.textRenderer, right, right() - 6 - this.textRenderer.getWidth(right), y + 7, limit != null ? 0xFF7CF2A6 : Ui.MUTED);
 			}
 		}
 		if (shown.isEmpty()) {
