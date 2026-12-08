@@ -36,6 +36,7 @@ public final class Buyer {
 	private static int autoBought;
 	private static int sinceRefresh;
 	private static int autoWait;
+	private static boolean needRefresh;
 
 	private static final Pattern NEGATIVE = Pattern.compile(
 			".*\\b(nein|no|cancel|abbrechen|abbruch|decline|zurück|zuruck|back|close|schließen)\\b.*");
@@ -72,6 +73,7 @@ public final class Buyer {
 				autoBought = 0;
 				sinceRefresh = Config.autoDelay;
 				autoWait = 0;
+				needRefresh = false;
 				Hud.setStatus("Auto-Kauf gestartet. P = Stop.");
 			}
 			return true;
@@ -182,6 +184,10 @@ public final class Buyer {
 			}
 			case WAIT_BUTTON -> {
 				if (ticks < 3 || menu == null) return;
+				if (backOnList(mc)) {
+					fail("Angebot war schon weg, mache weiter.", false);
+					return;
+				}
 				Slot confirm = findConfirm(menu);
 				if (confirm == null) {
 					if (ticks > 30) fail("Bestätigungsknopf nicht erkannt. Slots: " + describe(menu), true);
@@ -193,7 +199,11 @@ public final class Buyer {
 				Hud.setStatus("Bestätigt, warte auf Item ...");
 			}
 			case WAIT_ITEM -> {
-				if (ticks > 60) fail("Bestätigt, aber das Item kam nicht im Inventar an.", true);
+				if (ticks >= 3 && backOnList(mc)) {
+					fail("Angebot wurde von jemand anderem gekauft, mache weiter.", false);
+				} else if (ticks > 60) {
+					fail("Das Item kam nicht an (evtl. von jemand anderem gekauft), mache weiter.", false);
+				}
 			}
 			default -> { }
 		}
@@ -216,6 +226,16 @@ public final class Buyer {
 			return;
 		}
 		autoWait = 0;
+
+		if (needRefresh) { // nach einem verlorenen Angebot erst neu laden, sonst steht es evtl. noch in der Liste
+			Slot refresh = findRefresh(menu);
+			needRefresh = false;
+			if (refresh != null) {
+				click(mc, menu, refresh);
+				sinceRefresh = 0;
+				return;
+			}
+		}
 
 		Slot best = bestOffer(menu);
 		if (best != null) {
@@ -240,9 +260,14 @@ public final class Buyer {
 		if (msg != null) Hud.setStatus(msg);
 	}
 
+	private static boolean backOnList(Minecraft mc) {
+		return mc.gui.screen() instanceof AbstractContainerScreen<?> s && s.getTitle().getString().equals(listingTitle);
+	}
+
 	private static void fail(String msg, boolean fatal) {
 		Hud.setStatus(msg);
 		reset();
+		if (autoRunning && !fatal) needRefresh = true;
 		if (fatal && autoRunning) stopAuto(msg);
 	}
 
