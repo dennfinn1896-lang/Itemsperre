@@ -12,6 +12,7 @@ public class AhMod implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Config.load();
+		net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(Buyer::rememberCommand);
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("ahhighlight", "main"));
 		// 79 = Taste O

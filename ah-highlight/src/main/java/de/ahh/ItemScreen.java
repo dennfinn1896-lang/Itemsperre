@@ -23,7 +23,7 @@ public class ItemScreen extends Screen {
 	private static final int TOP = 150;
 	private static final int ROW = 22;
 	private static final int[] MAXES = {1, 3, 5, 10, 25, 50, 100};
-	private static final int[] DELAYS = {10, 20, 40, 60, 100};
+	private static final int[] DELAYS = {2, 4, 6, 10, 20, 40, 60, 100};
 
 	private record Entry(String id, String name, Item item, ItemStack stack) {}
 

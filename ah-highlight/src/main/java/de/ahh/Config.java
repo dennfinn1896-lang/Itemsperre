@@ -80,7 +80,7 @@ public final class Config {
 		Settings st = read(F_SETTINGS, Settings.class, new Settings());
 		enabled = st.enabled;
 		autoBuy = st.autoBuy;
-		autoDelay = Math.max(10, st.autoDelay);
+		autoDelay = Math.max(2, st.autoDelay);
 		autoMax = Math.max(1, st.autoMax);
 		loadPresets();
 	}

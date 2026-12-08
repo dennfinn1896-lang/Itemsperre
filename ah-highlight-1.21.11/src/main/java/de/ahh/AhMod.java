@@ -13,6 +13,7 @@ public class AhMod implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Config.load();
+		net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(Buyer::rememberCommand);
 
 		// 79 = Taste O
 		KeyBinding open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.ahhighlight.open",

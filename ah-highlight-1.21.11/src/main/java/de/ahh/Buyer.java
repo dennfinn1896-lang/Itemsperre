@@ -37,6 +37,11 @@ public final class Buyer {
 	private static int sinceRefresh;
 	private static int autoWait;
 	private static boolean needRefresh;
+	private static int noRefresh;
+	private static int reopenTries;
+	private static int reopenCooldown;
+	private static String lastCommand;
+	private static String autoCommand;
 
 	private static final Pattern NEGATIVE = Pattern.compile(
 			".*\\b(nein|no|cancel|abbrechen|abbruch|decline|zurück|zuruck|back|close|schließen)\\b.*");
@@ -74,7 +79,11 @@ public final class Buyer {
 				sinceRefresh = Config.autoDelay;
 				autoWait = 0;
 				needRefresh = false;
-				Hud.setStatus("Auto-Kauf gestartet. P = Stop.");
+				noRefresh = 0;
+				reopenTries = 0;
+				reopenCooldown = 0;
+				autoCommand = lastCommand;
+				Hud.setStatus("Auto-Kauf gestartet. P = Stop." + (autoCommand != null ? " (Neuöffnen: /" + autoCommand + ")" : ""));
 			}
 			return true;
 		}
@@ -178,12 +187,16 @@ public final class Buyer {
 				if (newMenu || titleChanged) {
 					state = State.WAIT_BUTTON;
 					ticks = 0;
-				} else if (ticks > 40) {
+				} else if (ticks > 25) {
 					fail("Keine Bestätigung erschienen. Angebot evtl. schon weg.", false);
 				}
 			}
 			case WAIT_BUTTON -> {
 				if (ticks < 3 || menu == null) return;
+				if (!(mc.currentScreen instanceof HandledScreen<?>)) {
+					fail("Menü wurde geschlossen, mache weiter.", false);
+					return;
+				}
 				if (backOnList(mc)) {
 					fail("Angebot war schon weg, mache weiter.", false);
 					return;
@@ -201,7 +214,7 @@ public final class Buyer {
 			case WAIT_ITEM -> {
 				if (ticks >= 3 && backOnList(mc)) {
 					fail("Angebot wurde von jemand anderem gekauft, mache weiter.", false);
-				} else if (ticks > 60) {
+				} else if (ticks > 40) {
 					fail("Das Item kam nicht an (evtl. von jemand anderem gekauft), mache weiter.", false);
 				}
 			}
@@ -212,47 +225,72 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Auto-Schleife
 
 	private static void autoStep(MinecraftClient mc) {
-		if (mc.player == null || mc.interactionManager == null) {
+		if (mc.player == null) {
 			stopAuto(null);
 			return;
 		}
 		if (!(mc.currentScreen instanceof HandledScreen<?> screen)) {
-			stopAuto("Auto-Kauf beendet: Menü geschlossen.");
+			if (mc.currentScreen != null) return; // z. B. Chat offen: warten
+			reopenAuction(mc);
 			return;
 		}
 		ScreenHandler menu = screen.getScreenHandler();
-		if (!hasOffers(menu)) { // Liste laedt noch oder ist leer
-			if (++autoWait > 60) stopAuto("Auto-Kauf beendet: keine Angebote gefunden.");
+		Slot refresh = findRefresh(menu);
+		boolean offers = hasOffers(menu);
+		if (!offers && refresh == null) { // Liste laedt noch
+			if (++autoWait > 100) stopAuto("Auto-Kauf beendet: keine Angebote und kein Aktualisieren-Knopf gefunden. Slots: " + describe(menu));
 			return;
 		}
 		autoWait = 0;
+		reopenTries = 0;
+		reopenCooldown = 0;
 
-		if (needRefresh) { // nach einem verlorenen Angebot erst neu laden, sonst steht es evtl. noch in der Liste
-			Slot refresh = findRefresh(menu);
+		if (needRefresh && refresh != null) { // nach einem verlorenen Angebot erst neu laden
 			needRefresh = false;
-			if (refresh != null) {
-				click(mc, menu, refresh);
-				sinceRefresh = 0;
-				return;
-			}
+			click(mc, menu, refresh);
+			sinceRefresh = 0;
+			return;
 		}
+		needRefresh = false;
 
-		Slot best = bestOffer(menu);
+		Slot best = offers ? bestOffer(menu) : null;
 		if (best != null) {
 			begin(mc, screen, best, true, true);
 			return;
 		}
 
 		sinceRefresh++;
-		if (sinceRefresh >= Math.max(10, Config.autoDelay)) {
-			Slot refresh = findRefresh(menu);
+		if (sinceRefresh >= Math.max(2, Config.autoDelay)) {
 			if (refresh == null) {
-				stopAuto("Aktualisieren-Knopf nicht erkannt. Slots: " + describe(menu));
+				if (++noRefresh > 60) stopAuto("Aktualisieren-Knopf nicht erkannt. Slots: " + describe(menu));
 				return;
 			}
+			noRefresh = 0;
 			click(mc, menu, refresh);
 			sinceRefresh = 0;
 		}
+	}
+
+	/** Menue wurde geschlossen (z. B. weil ein anderer das Angebot gekauft hat): Auktion neu oeffnen. */
+	private static void reopenAuction(MinecraftClient mc) {
+		if (autoCommand == null || reopenTries >= 5) {
+			stopAuto("Auto-Kauf beendet: Menü geschlossen" + (autoCommand == null ? "." : " (Neuöffnen mit /" + autoCommand + " klappt nicht)."));
+			return;
+		}
+		if (reopenCooldown > 0) {
+			reopenCooldown--;
+			return;
+		}
+		String cmd = autoCommand;
+		reopenTries++;
+		reopenCooldown = 30;
+		Hud.setStatus("Menü zu, öffne neu mit /" + cmd + " (" + reopenTries + "/5) ...");
+		mc.player.networkHandler.sendChatCommand(cmd);
+	}
+
+	/** Merkt sich den zuletzt getippten Befehl (z. B. /ah), um die Auktion nach einem Schliessen neu zu oeffnen. */
+	public static void rememberCommand(String command) {
+		lastCommand = command;
 	}
 
 	private static void stopAuto(String msg) {
