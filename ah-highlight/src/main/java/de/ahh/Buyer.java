@@ -42,6 +42,10 @@ public final class Buyer {
 	private static int sinceRefresh;
 	private static int autoWait;
 	private static boolean needRefresh;
+	private static int stateAtRefresh;
+	private static boolean waitingRefresh;
+	private static int refreshWait;
+	private static int offerSlotId;
 	private static int noRefresh;
 	private static int reopenTries;
 	private static int reopenCooldown;
@@ -84,6 +88,7 @@ public final class Buyer {
 				sinceRefresh = Config.autoDelay;
 				autoWait = 0;
 				needRefresh = false;
+				waitingRefresh = false;
 				noRefresh = 0;
 				reopenTries = 0;
 				reopenCooldown = 0;
@@ -146,6 +151,7 @@ public final class Buyer {
 		invBefore = countInInventory(mc, offer);
 		listingId = screen.getMenu().containerId;
 		listingTitle = screen.getTitle().getString();
+		offerSlotId = slot.index;
 		click(mc, screen.getMenu(), slot);
 		state = State.WAIT_SCREEN;
 		ticks = 0;
@@ -179,6 +185,7 @@ public final class Buyer {
 			if (wasAuto && autoRunning) {
 				autoBought++;
 				sinceRefresh = 0;
+				needRefresh = true;
 				if (autoBought >= Config.autoMax) stopAuto("Auto-Kauf beendet: " + autoBought + " Käufe (Limit).");
 			}
 			return;
@@ -193,12 +200,14 @@ public final class Buyer {
 				if (newMenu || titleChanged) {
 					state = State.WAIT_BUTTON;
 					ticks = 0;
-				} else if (ticks > 25) {
+				} else if (ticks >= 2 && offerGone(menu)) {
+					fail("Angebot nicht mehr da, mache weiter.", false);
+				} else if (ticks > 15) {
 					fail("Keine Bestätigung erschienen. Angebot evtl. schon weg.", false);
 				}
 			}
 			case WAIT_BUTTON -> {
-				if (ticks < 3 || menu == null) return;
+				if (ticks < 1 || menu == null) return;
 				if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>)) {
 					fail("Menü wurde geschlossen, mache weiter.", false);
 					return;
@@ -251,9 +260,17 @@ public final class Buyer {
 		reopenTries = 0;
 		reopenCooldown = 0;
 
+		if (waitingRefresh) { // Antwort des Servers abwarten, statt blind weiter zu klicken
+			refreshWait++;
+			sinceRefresh++;
+			if (menu.getStateId() != stateAtRefresh || refreshWait >= Math.max(8, Config.autoDelay)) waitingRefresh = false;
+			else return;
+		}
+
 		if (needRefresh && refresh != null) { // nach einem verlorenen Angebot erst neu laden
 			needRefresh = false;
 			click(mc, menu, refresh);
+			markRefresh(menu);
 			sinceRefresh = 0;
 			return;
 		}
@@ -273,6 +290,7 @@ public final class Buyer {
 			}
 			noRefresh = 0;
 			click(mc, menu, refresh);
+			markRefresh(menu);
 			sinceRefresh = 0;
 		}
 	}
@@ -297,6 +315,17 @@ public final class Buyer {
 	/** Merkt sich den zuletzt getippten Befehl (z. B. /ah), um die Auktion nach einem Schliessen neu zu oeffnen. */
 	public static void rememberCommand(String command) {
 		lastCommand = command;
+	}
+
+	private static void markRefresh(AbstractContainerMenu menu) {
+		stateAtRefresh = menu.getStateId();
+		waitingRefresh = true;
+		refreshWait = 0;
+	}
+
+	private static boolean offerGone(AbstractContainerMenu menu) {
+		if (menu == null || menu.containerId != listingId || offerSlotId >= menu.slots.size()) return false;
+		return !same(menu.slots.get(offerSlotId).getItem(), offer);
 	}
 
 	private static void stopAuto(String msg) {

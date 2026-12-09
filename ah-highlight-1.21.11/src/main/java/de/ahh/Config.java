@@ -27,7 +27,7 @@ public final class Config {
 	/** Auto-Kaufen: P startet/stoppt in der Auktion das automatische Aktualisieren und Kaufen. */
 	public static boolean autoBuy = false;
 	/** Ticks zwischen zwei Aktualisierungen (20 Ticks = 1 Sekunde). */
-	public static int autoDelay = 20;
+	public static int autoDelay = 4;
 	/** Nach so vielen automatischen Kaeufen stoppt der Auto-Modus. */
 	public static int autoMax = 10;
 	/** Angebote, in deren Beschreibung einer dieser Namen steht (Verkaeufer), werden nie markiert oder gekauft. */
@@ -47,7 +47,7 @@ public final class Config {
 	private static final class Settings {
 		boolean enabled = true;
 		boolean autoBuy = false;
-		int autoDelay = 20;
+		int autoDelay = 4;
 		int autoMax = 10;
 		List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
 		List<Double> blockedPrices = new ArrayList<>(List.of(1.0, 2.0));
