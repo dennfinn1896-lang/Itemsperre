@@ -61,7 +61,7 @@ public final class Hud {
 		}
 		if (rows.isEmpty() && !showStatus && !auto) return;
 
-		TextRenderer font = MinecraftClient.getInstance().font;
+		TextRenderer font = MinecraftClient.getInstance().textRenderer;
 		int lines = rows.size() + (showStatus ? 1 : 0) + (auto ? 1 : 0);
 		int h = 5 + lines * 10;
 		int x = screenWidth - WIDTH - 4;

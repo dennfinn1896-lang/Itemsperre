@@ -313,7 +313,7 @@ public final class Buyer {
 		if (lateTicks <= 0) return;
 		lateTicks--;
 		if (lateOffer.isEmpty()) return;
-		if (countInInventory(mc, lateOffer) >= lateBase + lateOffer.getCount()) {
+		if (countInPlayerInventory(mc, lateOffer) >= lateBase + lateOffer.getCount()) {
 			Hud.record(lateOffer, lateTotal);
 			Hud.setStatus("Gekauft: " + lateOffer.getName().getString() + " für $" + Hud.money(lateTotal));
 			lateTicks = 0;
