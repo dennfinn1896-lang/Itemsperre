@@ -27,16 +27,18 @@ public class EnchantmentScreen extends Screen {
 
 	private final Screen parent;
 	private final Item item;
-	private final String key;
+	private final Map<String, Integer> map;
+	private final Runnable onChange;
 	private final Registry<Enchantment> registry;
 	private final List<Enchantment> available = new ArrayList<>();
 	private int scroll;
 
-	public EnchantmentScreen(Screen parent, Item item, String key) {
+	public EnchantmentScreen(Screen parent, Item item, Map<String, Integer> map, Runnable onChange) {
 		super(Text.literal("Verzauberungen"));
 		this.parent = parent;
 		this.item = item;
-		this.key = key;
+		this.map = map;
+		this.onChange = onChange;
 		MinecraftClient mc = MinecraftClient.getInstance();
 		this.registry = mc.world == null ? null : mc.world.getRegistryManager().getOptional(RegistryKeys.ENCHANTMENT).orElse(null);
 		if (registry != null) {
@@ -59,16 +61,14 @@ public class EnchantmentScreen extends Screen {
 	}
 
 	private int level(Enchantment e) {
-		return Config.requiredEnchantments.getOrDefault(key, Map.of()).getOrDefault(id(e), 0);
+		return map.getOrDefault(id(e), 0);
 	}
 
 	private void cycle(Enchantment e) {
 		int next = level(e) + 1;
-		Map<String, Integer> map = Config.requiredEnchantments.computeIfAbsent(key, k -> new LinkedHashMap<>());
 		if (next > e.getMaxLevel()) map.remove(id(e));
 		else map.put(id(e), next);
-		if (map.isEmpty()) Config.requiredEnchantments.remove(key);
-		Config.saveEnchantments();
+		onChange.run();
 	}
 
 	private int rows() {

@@ -20,6 +20,8 @@ public final class Config {
 	/** Item-ID oder Spezial-Schluessel -> (Verzauberungs-ID -> Mindeststufe). */
 	public static Map<String, Map<String, Integer>> requiredEnchantments = new LinkedHashMap<>();
 	public static Map<String, SpecialItemRule> specialItems = new LinkedHashMap<>();
+	/** Item-ID oder Spezial-Schluessel -> weitere Preisstufen (je mit eigenen Verzauberungen). */
+	public static Map<String, List<Tier>> tiers = new LinkedHashMap<>();
 	public static List<PurchaseRecord> recentPurchases = new ArrayList<>();
 	public static boolean enabled = true;
 	/** Auto-Kaufen: P startet/stoppt in der Auktion das automatische Aktualisieren und Kaufen. */
@@ -39,6 +41,7 @@ public final class Config {
 	private static final String F_SETTINGS = "ahhighlight-settings.json";
 	private static final String F_ENCH = "ahhighlight-enchantments.json";
 	private static final String F_SPECIAL = "ahhighlight-special-items.json";
+	private static final String F_TIERS = "ahhighlight-tiers.json";
 	private static final String F_PURCHASES = "ahhighlight-purchases.json";
 
 	private static final class Settings {
@@ -81,6 +84,7 @@ public final class Config {
 				new TypeToken<LinkedHashMap<String, LinkedHashMap<String, Integer>>>() {}.getType(), new LinkedHashMap<>());
 		specialItems = read(F_SPECIAL,
 				new TypeToken<LinkedHashMap<String, SpecialItemRule>>() {}.getType(), new LinkedHashMap<>());
+		tiers = read(F_TIERS, new TypeToken<LinkedHashMap<String, ArrayList<Tier>>>() {}.getType(), new LinkedHashMap<>());
 		recentPurchases = read(F_PURCHASES,
 				new TypeToken<ArrayList<PurchaseRecord>>() {}.getType(), new ArrayList<>());
 		Settings st = read(F_SETTINGS, Settings.class, new Settings());
@@ -121,6 +125,7 @@ public final class Config {
 	public static void saveLimits() { write(F_LIMITS, limits); }
 	public static void saveEnchantments() { write(F_ENCH, requiredEnchantments); }
 	public static void saveSpecialItems() { write(F_SPECIAL, specialItems); }
+	public static void saveTiers() { write(F_TIERS, tiers); }
 	public static void savePurchases() { write(F_PURCHASES, recentPurchases); }
 
 	public static void saveSettings() {

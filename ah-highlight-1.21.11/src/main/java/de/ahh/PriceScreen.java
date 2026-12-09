@@ -50,7 +50,7 @@ public class PriceScreen extends Screen {
 		int cx = this.width / 2;
 		int y0 = this.height / 2 - 28;
 		addDrawable((g, mx, my, d) -> {
-			Ui.panel(g, cx - 124, y0 - 76, 248, 196);
+			Ui.panel(g, cx - 124, y0 - 76, 248, 220);
 			Ui.header(g, cx - 124, y0 - 76, 248, 22);
 			g.drawTextWithShadow(this.textRenderer, "Preis einstellen", cx - 116, y0 - 69, Ui.ACCENT);
 			g.fill(cx - 11, y0 - 53, cx + 11, y0 - 31, Ui.BORDER);
@@ -71,14 +71,23 @@ public class PriceScreen extends Screen {
 		addDrawableChild(ButtonWidget.builder(Text.literal("Entfernen"), b -> remove())
 				.dimensions(cx + 2, y0 + 40, 98, 20).build());
 		addDrawableChild(ButtonWidget.builder(Text.literal("Verzauberungen"),
-				b -> MinecraftClient.getInstance().setScreen(new EnchantmentScreen(this, item, key)))
+				b -> {
+					java.util.Map<String, Integer> m = Config.requiredEnchantments.computeIfAbsent(key, k -> new java.util.LinkedHashMap<>());
+					MinecraftClient.getInstance().setScreen(new EnchantmentScreen(this, item, m, () -> {
+						if (m.isEmpty()) Config.requiredEnchantments.remove(key);
+						Config.saveEnchantments();
+					}));
+				})
 				.dimensions(cx - 100, y0 + 64, 200, 20).build());
-		addDrawableChild(ButtonWidget.builder(Text.literal("Zurück"), b -> close())
+		addDrawableChild(ButtonWidget.builder(Text.literal("Weitere Preisstufen"),
+				b -> MinecraftClient.getInstance().setScreen(new TierScreen(this, item, key)))
 				.dimensions(cx - 100, y0 + 88, 200, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("Zurück"), b -> close())
+				.dimensions(cx - 100, y0 + 112, 200, 20).build());
 	}
 
 	private void save() {
-		double v = PriceParser.parse(price.getText());
+		double v = PriceParser.parse(price.getValue());
 		if (v <= 0) {
 			error = "Preis nicht erkannt. Beispiel: 500k oder 25M.";
 			return;
@@ -107,6 +116,7 @@ public class PriceScreen extends Screen {
 			Config.saveLimits();
 		}
 		if (Config.requiredEnchantments.remove(key) != null) Config.saveEnchantments();
+		if (Config.tiers.remove(key) != null) Config.saveTiers();
 		close();
 	}
 
@@ -132,8 +142,8 @@ public class PriceScreen extends Screen {
 		if (!error.isEmpty()) {
 			g.drawCenteredTextWithShadow(this.textRenderer, error, cx, y0 + 25, 0xFFFF6666);
 		} else {
-			double v = PriceParser.parse(price.getText());
-			if (!price.getText().isBlank() && v > 0) {
+			double v = PriceParser.parse(price.getValue());
+			if (!price.getValue().isBlank() && v > 0) {
 				g.drawCenteredTextWithShadow(this.textRenderer, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 25, 0xFF80FF80);
 			}
 		}

@@ -50,7 +50,7 @@ public class PriceScreen extends Screen {
 		int cx = this.width / 2;
 		int y0 = this.height / 2 - 28;
 		addRenderableOnly((g, mx, my, d) -> {
-			Ui.panel(g, cx - 124, y0 - 76, 248, 196);
+			Ui.panel(g, cx - 124, y0 - 76, 248, 220);
 			Ui.header(g, cx - 124, y0 - 76, 248, 22);
 			g.text(this.font, "Preis einstellen", cx - 116, y0 - 69, Ui.ACCENT);
 			g.fill(cx - 11, y0 - 53, cx + 11, y0 - 31, Ui.BORDER);
@@ -71,10 +71,19 @@ public class PriceScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("Entfernen"), b -> remove())
 				.bounds(cx + 2, y0 + 40, 98, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Verzauberungen"),
-				b -> Minecraft.getInstance().setScreenAndShow(new EnchantmentScreen(this, item, key)))
+				b -> {
+					java.util.Map<String, Integer> m = Config.requiredEnchantments.computeIfAbsent(key, k -> new java.util.LinkedHashMap<>());
+					Minecraft.getInstance().setScreenAndShow(new EnchantmentScreen(this, item, m, () -> {
+						if (m.isEmpty()) Config.requiredEnchantments.remove(key);
+						Config.saveEnchantments();
+					}));
+				})
 				.bounds(cx - 100, y0 + 64, 200, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
+		addRenderableWidget(Button.builder(Component.literal("Weitere Preisstufen"),
+				b -> Minecraft.getInstance().setScreenAndShow(new TierScreen(this, item, key)))
 				.bounds(cx - 100, y0 + 88, 200, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
+				.bounds(cx - 100, y0 + 112, 200, 20).build());
 	}
 
 	private void save() {
@@ -107,6 +116,7 @@ public class PriceScreen extends Screen {
 			Config.saveLimits();
 		}
 		if (Config.requiredEnchantments.remove(key) != null) Config.saveEnchantments();
+		if (Config.tiers.remove(key) != null) Config.saveTiers();
 		onClose();
 	}
 

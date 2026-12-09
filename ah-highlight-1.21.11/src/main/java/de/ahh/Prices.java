@@ -25,18 +25,34 @@ public final class Prices {
 		return -1;
 	}
 
-	/** Dein Hoechstpreis pro Stueck fuer dieses Item (inkl. Verzauberungs-Pruefung) oder null. */
+	/** Dein Hoechstpreis pro Stueck fuer dieses Item (Grundpreis oder passende Preisstufe, hoechster gewinnt) oder null. */
 	private static Double limitFor(ItemStack stack) {
 		if (!Config.enabled || stack.isEmpty() || stack.getCount() <= 0) return null;
 		String id = Registries.ITEM.getId(stack.getItem()).toString();
+		String key = id;
+		double base = 0;
+		SpecialItemRule special = null;
 		for (SpecialItemRule rule : Config.specialItems.values()) {
 			if (SpecialItems.matches(stack, rule)) {
-				return rule.limit > 0 && hasRequiredEnchantments(stack, rule.key()) ? rule.limit : null;
+				special = rule;
+				break;
 			}
 		}
-		if (SpecialItems.fromStack(stack) != null) return null;
-		Double limit = Config.limits.get(id);
-		return limit != null && limit > 0 && hasRequiredEnchantments(stack, id) ? limit : null;
+		if (special != null) {
+			key = special.key();
+			base = special.limit;
+		} else if (SpecialItems.fromStack(stack) != null) {
+			return null;
+		} else {
+			Double l = Config.limits.get(id);
+			base = l == null ? 0 : l;
+		}
+		double best = 0;
+		if (base > 0 && hasRequiredEnchantments(stack, key)) best = base;
+		for (Tier t : Config.tiers.getOrDefault(key, java.util.List.of())) {
+			if (t.limit > best && satisfies(stack, t.enchants)) best = t.limit;
+		}
+		return best > 0 ? best : null;
 	}
 
 	/** Profit als Anteil 0..1 (0,9 = Angebot kostet nur 10 % deines Preises) oder -1, wenn nicht guenstig genug. */
@@ -88,8 +104,11 @@ public final class Prices {
 	}
 
 	private static boolean hasRequiredEnchantments(ItemStack stack, String key) {
-		Map<String, Integer> req = Config.requiredEnchantments.getOrDefault(key, Map.of());
-		if (req.isEmpty()) return true;
+		return satisfies(stack, Config.requiredEnchantments.getOrDefault(key, Map.of()));
+	}
+
+	private static boolean satisfies(ItemStack stack, Map<String, Integer> req) {
+		if (req == null || req.isEmpty()) return true;
 		ItemEnchantmentsComponent ench = stack.get(DataComponentTypes.ENCHANTMENTS);
 		ItemEnchantmentsComponent stored = stack.get(DataComponentTypes.STORED_ENCHANTMENTS);
 		for (Map.Entry<String, Integer> e : req.entrySet()) {

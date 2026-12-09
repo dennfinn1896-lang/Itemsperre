@@ -208,7 +208,8 @@ public class ItemScreen extends Screen {
 			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.ACCENT : 0xFF2E3547);
 			g.item(e.stack(), left() + 6, y + 2);
 			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 170), left() + 28, y + 7, Ui.TEXT);
-			String right = limit != null ? "bis " + Hud.money(limit) : hov ? "Preis einstellen" : "";
+			int nt = Config.tiers.getOrDefault(e.id(), java.util.List.of()).size();
+			String right = limit != null ? "bis " + Hud.money(limit) + (nt > 0 ? " (+" + nt + ")" : "") : hov ? "Preis einstellen" : "";
 			if (!right.isEmpty()) {
 				g.text(this.font, right, right() - 6 - this.font.width(right), y + 7, limit != null ? 0xFF7CF2A6 : Ui.MUTED);
 			}
