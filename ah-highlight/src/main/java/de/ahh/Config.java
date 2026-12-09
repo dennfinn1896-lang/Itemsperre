@@ -28,6 +28,10 @@ public final class Config {
 	public static int autoDelay = 20;
 	/** Nach so vielen automatischen Kaeufen stoppt der Auto-Modus. */
 	public static int autoMax = 10;
+	/** Angebote, in deren Beschreibung einer dieser Namen steht (Verkaeufer), werden nie markiert oder gekauft. */
+	public static List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
+	/** Angebote mit genau diesem Gesamtpreis werden nie markiert oder gekauft. */
+	public static List<Double> blockedPrices = new ArrayList<>(List.of(1.0, 2.0));
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
@@ -42,6 +46,8 @@ public final class Config {
 		boolean autoBuy = false;
 		int autoDelay = 20;
 		int autoMax = 10;
+		List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
+		List<Double> blockedPrices = new ArrayList<>(List.of(1.0, 2.0));
 	}
 
 	private Config() {}
@@ -82,6 +88,8 @@ public final class Config {
 		autoBuy = st.autoBuy;
 		autoDelay = Math.max(2, st.autoDelay);
 		autoMax = Math.max(1, st.autoMax);
+		blockedSellers = st.blockedSellers != null ? st.blockedSellers : new ArrayList<>();
+		blockedPrices = st.blockedPrices != null ? st.blockedPrices : new ArrayList<>();
 		loadPresets();
 	}
 
@@ -121,6 +129,8 @@ public final class Config {
 		s.autoBuy = autoBuy;
 		s.autoDelay = autoDelay;
 		s.autoMax = autoMax;
+		s.blockedSellers = blockedSellers;
+		s.blockedPrices = blockedPrices;
 		write(F_SETTINGS, s);
 	}
 }

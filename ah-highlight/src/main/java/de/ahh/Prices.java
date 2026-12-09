@@ -44,10 +44,27 @@ public final class Prices {
 		Double limit = limitFor(stack);
 		if (limit == null) return -1;
 		double total = totalPrice(stack);
-		if (total < 0) return -1;
+		if (total < 0 || isBlocked(stack, total)) return -1;
 		double unit = total / stack.getCount();
 		if (unit > limit) return -1;
 		return Math.min(1, 1 - unit / limit);
+	}
+
+	/** Bann-Schutz: gesperrter Verkaeufer in der Beschreibung oder gesperrter Gesamtpreis (z. B. genau $1 / $2). */
+	public static boolean isBlocked(ItemStack stack, double total) {
+		for (double p : Config.blockedPrices) {
+			if (Math.abs(total - p) < 0.001) return true;
+		}
+		if (Config.blockedSellers.isEmpty()) return false;
+		var lore = stack.get(DataComponents.LORE);
+		if (lore == null) return false;
+		for (var line : lore.lines()) {
+			String l = line.getString().toLowerCase(java.util.Locale.ROOT);
+			for (String seller : Config.blockedSellers) {
+				if (!seller.isBlank() && l.contains(seller.toLowerCase(java.util.Locale.ROOT))) return true;
+			}
+		}
+		return false;
 	}
 
 	public static boolean isUnderLimit(ItemStack stack) {
