@@ -87,7 +87,7 @@ public class PriceScreen extends Screen {
 	}
 
 	private void save() {
-		double v = PriceParser.parse(price.getValue());
+		double v = PriceParser.parse(price.getText());
 		if (v <= 0) {
 			error = "Preis nicht erkannt. Beispiel: 500k oder 25M.";
 			return;
@@ -142,8 +142,8 @@ public class PriceScreen extends Screen {
 		if (!error.isEmpty()) {
 			g.drawCenteredTextWithShadow(this.textRenderer, error, cx, y0 + 25, 0xFFFF6666);
 		} else {
-			double v = PriceParser.parse(price.getValue());
-			if (!price.getValue().isBlank() && v > 0) {
+			double v = PriceParser.parse(price.getText());
+			if (!price.getText().isBlank() && v > 0) {
 				g.drawCenteredTextWithShadow(this.textRenderer, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 25, 0xFF80FF80);
 			}
 		}
