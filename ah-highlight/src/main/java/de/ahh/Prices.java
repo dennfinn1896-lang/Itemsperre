@@ -66,6 +66,20 @@ public final class Prices {
 		return Math.min(1, 1 - unit / limit);
 	}
 
+	private static final java.util.regex.Pattern SELLER = java.util.regex.Pattern.compile(
+			"(?i)(?:verk(?:ä|ae)ufer|seller|besitzer|owner|von|from)\\s*[:\\-]?\\s*([A-Za-z0-9_]{3,16})");
+
+	/** Verkaeufername aus der Beschreibung (z. B. "Verkaeufer: Name") oder null. */
+	public static String seller(ItemStack stack) {
+		var lore = stack.get(DataComponents.LORE);
+		if (lore == null) return null;
+		for (var line : lore.lines()) {
+			var m = SELLER.matcher(line.getString());
+			if (m.find()) return m.group(1);
+		}
+		return null;
+	}
+
 	/** Bann-Schutz: gesperrter Verkaeufer in der Beschreibung oder gesperrter Gesamtpreis (z. B. genau $1 / $2). */
 	public static boolean isBlocked(ItemStack stack, double total) {
 		for (double p : Config.blockedPrices) {

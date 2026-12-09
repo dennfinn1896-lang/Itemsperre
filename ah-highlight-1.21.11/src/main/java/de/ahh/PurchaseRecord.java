@@ -6,6 +6,7 @@ public class PurchaseRecord {
 	public double totalPrice;
 	public double unitPrice;
 	public long timestamp;
+	public String seller;
 
 	public PurchaseRecord() {}
 
@@ -15,6 +16,11 @@ public class PurchaseRecord {
 		this.totalPrice = totalPrice;
 		this.unitPrice = count > 0 ? totalPrice / count : totalPrice;
 		this.timestamp = timestamp;
+	}
+
+	public PurchaseRecord withSeller(String s) {
+		this.seller = s;
+		return this;
 	}
 
 	public double displayedTotal() {

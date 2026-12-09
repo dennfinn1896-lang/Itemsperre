@@ -31,6 +31,11 @@ public final class Buyer {
 	private static double offerTotal;
 	private static int invBefore;
 	private static boolean offerAuto;
+	private static ItemStack lateOffer = ItemStack.EMPTY;
+	private static int lateBase;
+	private static double lateTotal;
+	private static int lateTicks;
+	private static boolean lateAuto;
 
 	private static boolean autoRunning;
 	private static int autoBought;
@@ -153,6 +158,7 @@ public final class Buyer {
 
 	public static void tick(Minecraft mc) {
 		if (state == State.IDLE) {
+			checkLate(mc);
 			if (autoRunning) autoStep(mc);
 			return;
 		}
@@ -214,7 +220,7 @@ public final class Buyer {
 			case WAIT_ITEM -> {
 				if (ticks >= 3 && backOnList(mc)) {
 					fail("Angebot wurde von jemand anderem gekauft, mache weiter.", false);
-				} else if (ticks > 40) {
+				} else if (ticks > 60) {
 					fail("Das Item kam nicht an (evtl. von jemand anderem gekauft), mache weiter.", false);
 				}
 			}
@@ -302,7 +308,31 @@ public final class Buyer {
 		return mc.gui.screen() instanceof AbstractContainerScreen<?> s && s.getTitle().getString().equals(listingTitle);
 	}
 
+	/** Item kam nach dem Timeout doch noch an: trotzdem als Kauf verbuchen. */
+	private static void checkLate(Minecraft mc) {
+		if (lateTicks <= 0) return;
+		lateTicks--;
+		if (lateOffer.isEmpty()) return;
+		if (countInInventory(mc, lateOffer) >= lateBase + lateOffer.getCount()) {
+			Hud.record(lateOffer, lateTotal);
+			Hud.setStatus("Gekauft: " + lateOffer.getHoverName().getString() + " für $" + Hud.money(lateTotal));
+			lateTicks = 0;
+			lateOffer = ItemStack.EMPTY;
+			if (lateAuto && autoRunning) {
+				autoBought++;
+				if (autoBought >= Config.autoMax) stopAuto("Auto-Kauf beendet: " + autoBought + " Käufe (Limit).");
+			}
+		}
+	}
+
 	private static void fail(String msg, boolean fatal) {
+		if (state == State.WAIT_ITEM && !offer.isEmpty()) { // Bestaetigt, Item evtl. nur verspaetet
+			lateOffer = offer;
+			lateBase = invBefore;
+			lateTotal = offerTotal;
+			lateAuto = offerAuto;
+			lateTicks = 200;
+		}
 		Hud.setStatus(msg);
 		reset();
 		if (autoRunning && !fatal) needRefresh = true;

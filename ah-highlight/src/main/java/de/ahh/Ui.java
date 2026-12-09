@@ -29,12 +29,17 @@ public final class Ui {
 		g.fill(x, y + 1, x + w, y + h - 1, BORDER);
 		g.fill(x + 2, y + 1, x + w - 2, y + h - 1, BG);
 		g.fill(x + 1, y + 2, x + w - 1, y + h - 2, BG);
+		g.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, 0x1A2BD66B, 0x00000000);
 	}
 
 	/** Kopfzeile mit gruener Linie darunter (innerhalb des Panels). */
 	public static void header(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		g.fill(x + 2, y + 1, x + w - 2, y + h, HEADER);
-		g.fill(x + 1, y + 2, x + w - 1, y + h, HEADER);
-		g.fill(x + 2, y + h, x + w - 2, y + h + 1, ACCENT);
+		g.fillGradient(x + 2, y + 1, x + w - 2, y + h, 0xFF263049, 0xFF161B29);
+		g.fillGradient(x + 1, y + 2, x + w - 1, y + h, 0xFF263049, 0xFF161B29);
+		for (int i = x + 2; i < x + w - 2; i += 2) { // Akzentlinie: gruen -> tuerkis
+			float t = (i - x) / (float) w;
+			int r = (int) (0x2B + (0x1F - 0x2B) * t), gr = (int) (0xD6 + (0xB4 - 0xD6) * t), b = (int) (0x6B + (0xE6 - 0x6B) * t);
+			g.fill(i, y + h, Math.min(i + 2, x + w - 2), y + h + 1, 0xFF000000 | (r << 16) | (gr << 8) | b);
+		}
 	}
 }
