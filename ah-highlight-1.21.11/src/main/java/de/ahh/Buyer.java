@@ -193,7 +193,7 @@ public final class Buyer {
 		}
 
 		ScreenHandler menu = player.currentScreenHandler;
-		if (menu != null && !%s.isEmpty() && lastSlotId >= 0 && lastSlotId < menu.slots.size()) {
+		if (menu != null && !menu.getCursorStack().isEmpty() && lastSlotId >= 0 && lastSlotId < menu.slots.size()) {
 			// Es wurde ein Item statt eines Knopfs aufgenommen: zurueckLegen und stoppen
 			click(mc, menu, menu.slots.get(lastSlotId));
 			lastSlotId = -1;
