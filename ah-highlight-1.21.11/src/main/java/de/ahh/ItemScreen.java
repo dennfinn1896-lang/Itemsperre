@@ -141,7 +141,7 @@ public class ItemScreen extends Screen {
 		addDrawableChild(ButtonWidget.builder(Text.literal("Aus Hand hinzufügen"), b -> addFromHand())
 				.dimensions(left() + 152, 106, 148, 20).build());
 
-		addRenderableWidget(ButtonWidget.builder(minLabel(), b -> {
+		addDrawableChild(ButtonWidget.builder(minLabel(), b -> {
 			Config.autoMinProfit = next(PROFITS, Config.autoMinProfit);
 			Config.saveSettings();
 			b.setMessage(minLabel());
