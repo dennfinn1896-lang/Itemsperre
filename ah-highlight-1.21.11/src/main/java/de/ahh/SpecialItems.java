@@ -68,6 +68,7 @@ public final class SpecialItems {
 		if (lore == null) return out;
 		for (var line : lore.lines()) {
 			String n = line.getString().toLowerCase(java.util.Locale.ROOT).replaceAll("\\d+", "#").replaceAll("[^\\p{L}#]+", "");
+			if (n.startsWith("original")) continue; // "Original: X" fuegt deine Fake-Schutz-Mod hinzu, steht nicht im Item
 			if (!n.isEmpty() && !n.equals("#")) out.add(n);
 		}
 		return out;

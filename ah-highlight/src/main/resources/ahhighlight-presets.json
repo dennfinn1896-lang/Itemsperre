@@ -38,7 +38,6 @@
   "modelData": "",
   "limit": 0,
   "lore": [
-   "originalpaper",
    "ararecollectiblestraightfromthe",
    "easterbunnyshiddentreasurechamber",
    "itsshinegiveseveryinventorythatspecialtouch",
@@ -51,9 +50,7 @@
   "modelData": "",
   "limit": 0,
   "lore": [
-   "originalpaper",
    "ahundredpumpkinsglowedatspawn",
-   "halloween#no#october##",
    "wearable"
   ]
  },
@@ -63,7 +60,6 @@
   "modelData": "",
   "limit": 0,
   "lore": [
-   "originalpaper",
    "thegingerbreadmenjumpedoffthetray",
    "collectible"
   ]
@@ -74,7 +70,6 @@
   "modelData": "",
   "limit": 0,
   "lore": [
-   "originalsoullantern",
    "nr#halloween#",
    "ihrlichtbrannteindernachtdermara",
    "jetztbrenntesfürdich"
