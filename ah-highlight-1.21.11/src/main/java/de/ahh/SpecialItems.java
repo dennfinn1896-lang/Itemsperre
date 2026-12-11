@@ -2,7 +2,10 @@ package de.ahh;
 
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.component.type.CustomModelDataComponent;
 
 /** Spezialitems = Items mit eigenem Namen oder Custom-Model-Data (z. B. Server-Items). */
@@ -16,7 +19,10 @@ public final class SpecialItems {
 		CustomModelDataComponent cmd = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
 		String model = cmd == null ? "" : cmd.toString();
 		if (name.isBlank() && model.isBlank()) return null;
-		return new SpecialItemRule(id, name, model, 0);
+		SpecialItemRule rule = new SpecialItemRule(id, name, model, 0);
+		java.util.List<String> lore = new java.util.ArrayList<>(loreLines(stack));
+		if (!lore.isEmpty()) rule.lore = lore;
+		return rule;
 	}
 
 	public static String key(String itemId, String name, String modelData) {
@@ -26,16 +32,51 @@ public final class SpecialItems {
 	public static boolean matches(ItemStack stack, SpecialItemRule rule) {
 		if (stack == null || stack.isEmpty() || rule == null) return false;
 		String id = Registries.ITEM.getId(stack.getItem()).toString();
-		if (!id.equals(rule.itemId)) return false;
+		if (!"*".equals(rule.itemId) && !id.equals(rule.itemId)) return false;
 		String name = distinctiveName(stack);
 		if (rule.anyModel) {
 			String a = loose(name.isBlank() ? stack.getName().getString() : name);
-			return !a.isEmpty() && a.equals(loose(rule.name));
+			if (a.isEmpty() || !a.equals(loose(rule.name))) return false;
+		} else {
+			CustomModelDataComponent cmd = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
+			String model = cmd == null ? "" : cmd.toString();
+			if (!name.equals(rule.name == null ? "" : rule.name)
+					|| !model.equals(rule.modelData == null ? "" : rule.modelData)) return false;
 		}
-		CustomModelDataComponent cmd = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
-		String model = cmd == null ? "" : cmd.toString();
-		return name.equals(rule.name == null ? "" : rule.name)
-				&& model.equals(rule.modelData == null ? "" : rule.modelData);
+		return loreOk(stack, rule);
+	}
+
+	/**
+	 * Faelschungs-Schutz: Das Original hat eine feste Beschreibung (z. B. "Original: Paper", "Aufsetzbar").
+	 * Ein nur umbenanntes Item hat sie nicht. Zeilen mit Spielernamen oder Seriennummern zaehlen nicht ein:
+	 * Ziffern sind Platzhalter, und es muessen nur die meisten Zeilen passen, nicht alle.
+	 */
+	public static boolean loreOk(ItemStack stack, SpecialItemRule rule) {
+		if (rule.lore == null || rule.lore.isEmpty()) return true;
+		java.util.Set<String> have = new java.util.HashSet<>(loreLines(stack));
+		int n = rule.lore.size();
+		int need = n <= 3 ? n : (int) Math.ceil(n * 0.6);
+		int ok = 0;
+		for (String l : rule.lore) if (have.contains(l)) ok++;
+		return ok >= need;
+	}
+
+	/** Beschreibungszeilen als Vergleichsform: klein, Ziffern -> #, ohne Sonderzeichen. */
+	public static java.util.List<String> loreLines(ItemStack stack) {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		var lore = stack.get(DataComponentTypes.LORE);
+		if (lore == null) return out;
+		for (var line : lore.lines()) {
+			String n = line.getString().toLowerCase(java.util.Locale.ROOT).replaceAll("\\d+", "#").replaceAll("[^\\p{L}#]+", "");
+			if (!n.isEmpty() && !n.equals("#")) out.add(n);
+		}
+		return out;
+	}
+
+	public static Item itemOf(String id) {
+		if (id == null || id.equals("*")) return Items.PAPER;
+		Item it = Registries.ITEM.get(Identifier.of(id));
+		return it == null || it == Items.AIR ? Items.PAPER : it;
 	}
 
 	public static String loose(String s) {

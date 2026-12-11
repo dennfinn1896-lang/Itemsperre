@@ -27,7 +27,7 @@ public class PriceScreen extends Screen {
 	}
 
 	public PriceScreen(Screen parent, SpecialItemRule rule) {
-		this(parent, BuiltInRegistries.ITEM.getValue(Identifier.parse(rule.itemId)), rule);
+		this(parent, SpecialItems.itemOf(rule.itemId), rule);
 	}
 
 	private PriceScreen(Screen parent, Item item, SpecialItemRule rule) {

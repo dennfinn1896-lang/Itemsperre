@@ -72,7 +72,7 @@ public class SpecialItemScreen extends Screen {
 			boolean hov = mx >= left() && mx < right() && my >= y && my < y + ROW - 2;
 			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
 			g.fill(left(), y, left() + 2, y + ROW - 2, rule.limit > 0 ? Ui.ACCENT : Ui.MUTED);
-			g.item(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rule.itemId))), left() + 4, y + 3);
+			g.item(new ItemStack(SpecialItems.itemOf(rule.itemId)), left() + 4, y + 3);
 			g.text(this.font, this.font.plainSubstrByWidth(rule.label(), 190), left() + 28, y + 8, 0xFFFFFFFF);
 			String t = rule.limit > 0 ? "bis " + Hud.money(rule.limit) : "kein Preis";
 			g.text(this.font, t, right() - 30 - this.font.width(t), y + 8, 0xFF80FF80);

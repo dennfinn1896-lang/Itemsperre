@@ -112,10 +112,21 @@ public final class Config {
 				if (p == null || p.itemId == null || p.name == null) continue;
 				p.builtin = true;
 				p.anyModel = p.modelData == null || p.modelData.isBlank() || p.anyModel;
+				// Eigene Regel mit gleichem Namen (z. B. aus der Hand hinzugefuegt): Beschreibung der Vorgabe uebernehmen,
+				// damit umbenannte Faelschungen nicht mehr durchrutschen. Preis und Item bleiben deine.
+				boolean own = false;
+				for (SpecialItemRule r : specialItems.values()) {
+					if (r != p && SpecialItems.loose(r.name).equals(SpecialItems.loose(p.name))) {
+						own = true;
+						if (r.lore == null || r.lore.isEmpty()) r.lore = p.lore;
+					}
+				}
 				SpecialItemRule saved = specialItems.get(p.key());
+				if (own && saved == null) continue;
 				if (saved != null) {
 					saved.builtin = true;
 					saved.anyModel = p.anyModel;
+					saved.lore = p.lore;
 				} else {
 					p.limit = 0;
 					specialItems.put(p.key(), p);

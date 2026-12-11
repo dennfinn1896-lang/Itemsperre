@@ -9,6 +9,8 @@ public class SpecialItemRule {
 	public boolean builtin;
 	/** Custom-Model-Data ignorieren, Name locker vergleichen. */
 	public boolean anyModel;
+	/** Normalisierte Beschreibungszeilen des Originals (ohne Spielernamen/Seriennummern). Leer = Beschreibung wird nicht geprueft. */
+	public java.util.List<String> lore;
 
 	public SpecialItemRule() {}
 
