@@ -38,7 +38,7 @@ public class ItemScreen extends Screen {
 	private String notice = "";
 
 	public ItemScreen() {
-		super(Text.literal("AH Highlight"));
+		super(Text.literal("Aha Highlights"));
 		this.scroll = lastScroll;
 	}
 
@@ -95,7 +95,8 @@ public class ItemScreen extends Screen {
 		addDrawable((g, mx, my, d) -> {
 			Ui.panel(g, cx - 170, 6, 340, this.height - 12);
 			Ui.header(g, cx - 170, 6, 340, 22);
-			g.drawTextWithShadow(this.textRenderer, "AH Highlight", cx - 162, 13, Ui.ACCENT);
+			g.drawTextWithShadow(this.textRenderer, "Aha Highlights", cx - 162, 13, Ui.ACCENT);
+			g.drawTextWithShadow(this.textRenderer, "by Yazibi", cx - 162 + this.textRenderer.getWidth("Aha Highlights") + 6, 13, Ui.MUTED);
 			String hint = "Taste O";
 			g.drawTextWithShadow(this.textRenderer, hint, cx + 162 - this.textRenderer.getWidth(hint), 13, Ui.MUTED);
 		});

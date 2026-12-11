@@ -67,7 +67,7 @@ public final class Config {
 				if (v != null) return v;
 			}
 		} catch (Exception e) {
-			System.err.println("[AH Highlight] Konnte " + file + " nicht lesen: " + e);
+			System.err.println("[Aha Highlights] Konnte " + file + " nicht lesen: " + e);
 		}
 		return fallback;
 	}
@@ -77,7 +77,7 @@ public final class Config {
 			Files.createDirectories(DIR);
 			Files.writeString(DIR.resolve(file), GSON.toJson(data));
 		} catch (Exception e) {
-			System.err.println("[AH Highlight] Konnte " + file + " nicht speichern: " + e);
+			System.err.println("[Aha Highlights] Konnte " + file + " nicht speichern: " + e);
 		}
 	}
 
@@ -122,7 +122,7 @@ public final class Config {
 				}
 			}
 		} catch (Exception e) {
-			System.err.println("[AH Highlight] Presets nicht lesbar: " + e);
+			System.err.println("[Aha Highlights] Presets nicht lesbar: " + e);
 		}
 	}
 

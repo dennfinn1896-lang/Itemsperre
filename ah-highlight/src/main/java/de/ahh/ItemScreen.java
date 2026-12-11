@@ -38,7 +38,7 @@ public class ItemScreen extends Screen {
 	private String notice = "";
 
 	public ItemScreen() {
-		super(Component.literal("AH Highlight"));
+		super(Component.literal("Aha Highlights"));
 		this.scroll = lastScroll;
 	}
 
@@ -95,7 +95,8 @@ public class ItemScreen extends Screen {
 		addRenderableOnly((g, mx, my, d) -> {
 			Ui.panel(g, cx - 170, 6, 340, this.height - 12);
 			Ui.header(g, cx - 170, 6, 340, 22);
-			g.text(this.font, "AH Highlight", cx - 162, 13, Ui.ACCENT);
+			g.text(this.font, "Aha Highlights", cx - 162, 13, Ui.ACCENT);
+			g.text(this.font, "by Yazibi", cx - 162 + this.font.width("Aha Highlights") + 6, 13, Ui.MUTED);
 			String hint = "Taste O";
 			g.text(this.font, hint, cx + 162 - this.font.width(hint), 13, Ui.MUTED);
 		});
