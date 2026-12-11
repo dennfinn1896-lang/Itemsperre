@@ -42,7 +42,6 @@ public final class Buyer {
 	private static int sinceRefresh;
 	private static int autoWait;
 	private static boolean needRefresh;
-	private static int lastSlotId = -1;
 	private static int stateAtRefresh;
 	private static boolean waitingRefresh;
 	private static int refreshWait;
@@ -193,13 +192,6 @@ public final class Buyer {
 		}
 
 		ScreenHandler menu = player.currentScreenHandler;
-		if (menu != null && !menu.getCursorStack().isEmpty() && lastSlotId >= 0 && lastSlotId < menu.slots.size()) {
-			// Es wurde ein Item statt eines Knopfs aufgenommen: zurueckLegen und stoppen
-			click(mc, menu, menu.slots.get(lastSlotId));
-			lastSlotId = -1;
-			fail("Falschen Slot erwischt (Item aufgenommen), zurückgelegt. Slots: " + describe(menu), true);
-			return;
-		}
 		switch (state) {
 			case WAIT_SCREEN -> {
 				boolean newMenu = menu != null && menu.syncId != listingId && menu.syncId != 0;
@@ -215,7 +207,7 @@ public final class Buyer {
 				}
 			}
 			case WAIT_BUTTON -> {
-				if (ticks < 2 || menu == null) return;
+				if (ticks < 1 || menu == null) return;
 				if (!(mc.currentScreen instanceof HandledScreen<?>)) {
 					fail("Menü wurde geschlossen, mache weiter.", false);
 					return;
@@ -387,7 +379,6 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Helfer
 
 	private static void click(MinecraftClient mc, ScreenHandler menu, Slot slot) {
-		lastSlotId = slot.id;
 		mc.interactionManager.clickSlot(menu.syncId, slot.id, 0, SlotActionType.PICKUP, mc.player);
 	}
 
@@ -436,9 +427,8 @@ public final class Buyer {
 			if (s.inventory instanceof PlayerInventory) continue;
 			ItemStack st = s.getStack();
 			if (st.isEmpty()) continue;
-			if (same(st, offer)) continue; // das angebotene Item selbst ist kein Knopf
 			int sc = score(st);
-			if (sc >= 50 && sc > bestScore) {
+			if (sc > bestScore) {
 				bestScore = sc;
 				best = s;
 			}
