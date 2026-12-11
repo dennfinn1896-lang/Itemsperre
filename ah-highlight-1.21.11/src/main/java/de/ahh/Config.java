@@ -30,6 +30,8 @@ public final class Config {
 	public static int autoDelay = 4;
 	/** Nach so vielen automatischen Kaeufen stoppt der Auto-Modus. */
 	public static int autoMax = 10;
+	/** Auto-Kauf ignoriert Angebote, bei denen der Gewinn (dein Preis minus Angebotspreis) kleiner ist. 0 = aus. */
+	public static int autoMinProfit = 0;
 	/** Angebote, in deren Beschreibung einer dieser Namen steht (Verkaeufer), werden nie markiert oder gekauft. */
 	public static List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
 	/** Angebote mit genau diesem Gesamtpreis werden nie markiert oder gekauft. */
@@ -49,6 +51,7 @@ public final class Config {
 		boolean autoBuy = false;
 		int autoDelay = 4;
 		int autoMax = 10;
+		int autoMinProfit = 0;
 		List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
 		List<Double> blockedPrices = new ArrayList<>(List.of(1.0, 2.0));
 	}
@@ -92,6 +95,7 @@ public final class Config {
 		autoBuy = st.autoBuy;
 		autoDelay = Math.max(2, st.autoDelay);
 		autoMax = Math.max(1, st.autoMax);
+		autoMinProfit = Math.max(0, st.autoMinProfit);
 		blockedSellers = st.blockedSellers != null ? st.blockedSellers : new ArrayList<>();
 		blockedPrices = st.blockedPrices != null ? st.blockedPrices : new ArrayList<>();
 		loadPresets();
@@ -134,6 +138,7 @@ public final class Config {
 		s.autoBuy = autoBuy;
 		s.autoDelay = autoDelay;
 		s.autoMax = autoMax;
+		s.autoMinProfit = autoMinProfit;
 		s.blockedSellers = blockedSellers;
 		s.blockedPrices = blockedPrices;
 		write(F_SETTINGS, s);

@@ -408,6 +408,7 @@ public final class Buyer {
 			ItemStack st = s.getItem();
 			if (st.isEmpty() || Prices.totalPrice(st) < 0) continue;
 			double p = Prices.profit(st);
+			if (Config.autoMinProfit > 0 && Prices.profitAmount(st) < Config.autoMinProfit) continue;
 			if (p > bestProfit) {
 				bestProfit = p;
 				best = s;

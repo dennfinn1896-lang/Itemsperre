@@ -4,14 +4,14 @@ import net.minecraft.client.gui.DrawContext;
 
 /** Gemeinsamer Look: dunkle Panels mit Schatten, gruener Akzent. */
 public final class Ui {
-	public static final int BG = 0xF0121520;
-	public static final int HEADER = 0xFF1A2030;
-	public static final int BORDER = 0xFF2E3547;
-	public static final int ACCENT = 0xFF2BD66B;
-	public static final int TEXT = 0xFFE8EBF2;
-	public static final int MUTED = 0xFF8E97AB;
-	public static final int ROW = 0x90202636;
-	public static final int ROW_HOVER = 0xB02B3448;
+	public static final int BG = 0xF01E2533;
+	public static final int HEADER = 0xFF2E3850;
+	public static final int BORDER = 0xFF48566E;
+	public static final int ACCENT = 0xFF4ADE80;
+	public static final int TEXT = 0xFFF1F4FA;
+	public static final int MUTED = 0xFFA9B4C8;
+	public static final int ROW = 0x90333E54;
+	public static final int ROW_HOVER = 0xB0445572;
 
 	private Ui() {}
 
@@ -34,8 +34,8 @@ public final class Ui {
 
 	/** Kopfzeile mit gruener Linie darunter (innerhalb des Panels). */
 	public static void header(DrawContext g, int x, int y, int w, int h) {
-		g.fillGradient(x + 2, y + 1, x + w - 2, y + h, 0xFF263049, 0xFF161B29);
-		g.fillGradient(x + 1, y + 2, x + w - 1, y + h, 0xFF263049, 0xFF161B29);
+		g.fillGradient(x + 2, y + 1, x + w - 2, y + h, 0xFF3A4766, 0xFF2B3550);
+		g.fillGradient(x + 1, y + 2, x + w - 1, y + h, 0xFF3A4766, 0xFF2B3550);
 		for (int i = x + 2; i < x + w - 2; i += 2) { // Akzentlinie: gruen -> tuerkis
 			float t = (i - x) / (float) w;
 			int r = (int) (0x2B + (0x1F - 0x2B) * t), gr = (int) (0xD6 + (0xB4 - 0xD6) * t), b = (int) (0x6B + (0xE6 - 0x6B) * t);

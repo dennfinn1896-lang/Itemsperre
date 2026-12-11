@@ -20,9 +20,10 @@ import java.util.Locale;
 
 /** Hauptmenue (Taste O): Schalter, Item suchen, anklicken, Preis einstellen. */
 public class ItemScreen extends Screen {
-	private static final int TOP = 150;
+	private static final int TOP = 176;
 	private static final int ROW = 22;
 	private static final int[] MAXES = {1, 3, 5, 10, 25, 50, 100};
+	private static final int[] PROFITS = {0, 10_000, 20_000, 50_000, 100_000, 500_000, 1_000_000};
 	private static final int[] DELAYS = {2, 4, 6, 10, 20, 40, 60, 100};
 
 	private record Entry(String id, String name, Item item, ItemStack stack) {}
@@ -68,6 +69,10 @@ public class ItemScreen extends Screen {
 
 	private static Component delayLabel() {
 		return Component.literal("Tempo: " + String.format(Locale.GERMANY, "%.1f s", Config.autoDelay / 20.0));
+	}
+
+	private static Component minLabel() {
+		return Component.literal("Mindest-Profit (Auto): " + (Config.autoMinProfit <= 0 ? "Aus" : "ab " + Hud.shortMoney(Config.autoMinProfit)));
 	}
 
 	private static int next(int[] steps, int current) {
@@ -136,6 +141,12 @@ public class ItemScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("Aus Hand hinzufügen"), b -> addFromHand())
 				.bounds(left() + 152, 106, 148, 20).build());
 
+		addRenderableWidget(Button.builder(minLabel(), b -> {
+			Config.autoMinProfit = next(PROFITS, Config.autoMinProfit);
+			Config.saveSettings();
+			b.setMessage(minLabel());
+		}).bounds(left(), 130, 300, 20).build());
+
 		setInitialFocus(search);
 		filter();
 	}
@@ -185,7 +196,7 @@ public class ItemScreen extends Screen {
 		super.extractRenderState(g, mx, my, delta);
 
 		// Legende der Profit-Farben
-		int ly = 132;
+		int ly = 158;
 		g.text(this.font, "Profit:", left(), ly, Ui.MUTED);
 		String[] labels = {"bis 25 %", "ab 25 %", "ab 50 %", "ab 75 %"};
 		double[] samples = {0.1, 0.3, 0.6, 0.9};

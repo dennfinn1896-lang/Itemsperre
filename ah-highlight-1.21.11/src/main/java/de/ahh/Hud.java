@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /** Kompakte Anzeige oben rechts: Auto-Status, Statusmeldung und die letzten Kaeufe. */
 public final class Hud {
-	private static final int WIDTH = 140;
+	private static final int WIDTH = 190;
 	private static String status = "";
 	private static long statusUntil;
 
@@ -50,6 +50,8 @@ public final class Hud {
 		Config.savePurchases();
 	}
 
+	private static final float S = 0.75f;
+
 	public static void render(DrawContext g, int screenWidth, boolean inScreen) {
 		long now = System.currentTimeMillis();
 		boolean showStatus = !status.isEmpty() && now < statusUntil;
@@ -63,41 +65,44 @@ public final class Hud {
 
 		TextRenderer font = MinecraftClient.getInstance().textRenderer;
 		int lines = rows.size() + (showStatus ? 1 : 0) + (auto ? 1 : 0);
-		int h = 5 + lines * 10;
-		int x = screenWidth - WIDTH - 4;
-		int y = 4;
+		int h = 7 + lines * 11;
+		float px = screenWidth - WIDTH * S - 5;
 
-		g.fill(x + 2, y + 2, x + WIDTH + 2, y + h + 2, 0x55000000);                 // Schatten
-		g.fillGradient(x, y, x + WIDTH, y + h, 0xE61A2133, 0xE60D1018);              // Flaeche
-		Ui.border(g, x, y, WIDTH, h, Ui.BORDER);
-		if (auto) g.fillGradient(x, y, x + 2, y + h, 0xFFFFC060, 0xFFFF7A30);         // Akzentbalken links
-		else g.fillGradient(x, y, x + 2, y + h, 0xFF3BF58A, 0xFF1FB4E6);
+		g.getMatrices().pushMatrix();
+		g.getMatrices().translate(px, 5f);
+		g.getMatrices().scale(S, S);
 
-		int cy = y + 4;
+		g.fill(2, 2, WIDTH + 2, h + 2, 0x44000000);                                  // Schatten
+		g.fillGradient(0, 0, WIDTH, h, 0xEE2E3850, 0xEE232B3C);                       // Flaeche
+		Ui.border(g, 0, 0, WIDTH, h, Ui.BORDER);
+		g.fill(0, 0, WIDTH, 1, auto ? 0xFFFFB454 : Ui.ACCENT);                        // Akzentlinie oben
+
+		int cy = 5;
 		if (auto) {
-			int color = (now / 500) % 2 == 0 ? 0xFFFFA040 : 0xFFFFD080;
-			g.drawTextWithShadow(font, "AUTO " + Buyer.autoBought() + "/" + Config.autoMax + " · P = Stop", x + 6, cy, color);
-			cy += 10;
+			int color = (now / 500) % 2 == 0 ? 0xFFFFB454 : 0xFFFFD99A;
+			g.drawTextWithShadow(font, "AUTO " + Buyer.autoBought() + "/" + Config.autoMax + " · P = Stop", 6, cy, color);
+			cy += 11;
 		}
 		if (showStatus) {
-			g.drawTextWithShadow(font, font.trimToWidth(status, WIDTH - 10), x + 6, cy, 0xFFFFDD55);
-			cy += 10;
+			g.drawTextWithShadow(font, font.trimToWidth(status, WIDTH - 12), 6, cy, 0xFFFFE08A);
+			cy += 11;
 		}
 		for (PurchaseRecord r : rows) {
 			String price = "$" + shortMoney(r.displayedTotal());
 			int priceW = font.getWidth(price);
 			String name = (r.count > 1 ? r.count + "x " : "") + r.name;
-			int avail = WIDTH - 16 - priceW;
+			int avail = WIDTH - 18 - priceW;
 			String shownName = font.trimToWidth(name, avail);
-			g.drawTextWithShadow(font, shownName, x + 6, cy, Ui.TEXT);
+			g.drawTextWithShadow(font, shownName, 6, cy, Ui.TEXT);
 			if (r.seller != null && !r.seller.isEmpty()) {
 				int used = font.getWidth(shownName) + 5;
 				if (used + 12 < avail) {
-					g.drawTextWithShadow(font, font.trimToWidth(r.seller, avail - used), x + 6 + used, cy, Ui.MUTED);
+					g.drawTextWithShadow(font, font.trimToWidth(r.seller, avail - used), 6 + used, cy, Ui.MUTED);
 				}
 			}
-			g.drawTextWithShadow(font, price, x + WIDTH - 4 - priceW, cy, 0xFF7CF2A6);
-			cy += 10;
+			g.drawTextWithShadow(font, price, WIDTH - 6 - priceW, cy, 0xFF86EFAC);
+			cy += 11;
 		}
+		g.getMatrices().popMatrix();
 	}
 }

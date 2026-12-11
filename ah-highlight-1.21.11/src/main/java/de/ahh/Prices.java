@@ -55,6 +55,14 @@ public final class Prices {
 		return best > 0 ? best : null;
 	}
 
+	/** Gewinn in Geld: dein Hoechstpreis fuer die Menge minus Angebotspreis, oder -1. */
+	public static double profitAmount(ItemStack stack) {
+		Double l = limitFor(stack);
+		double t = totalPrice(stack);
+		if (l == null || t < 0) return -1;
+		return l * stack.getCount() - t;
+	}
+
 	/** Profit als Anteil 0..1 (0,9 = Angebot kostet nur 10 % deines Preises) oder -1, wenn nicht guenstig genug. */
 	public static double profit(ItemStack stack) {
 		Double limit = limitFor(stack);
