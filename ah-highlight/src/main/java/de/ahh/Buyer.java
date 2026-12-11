@@ -342,7 +342,8 @@ public final class Buyer {
 	}
 
 	private static boolean backOnList(Minecraft mc) {
-		return mc.gui.screen() instanceof AbstractContainerScreen<?> s && s.getTitle().getString().equals(listingTitle);
+		return mc.gui.screen() instanceof AbstractContainerScreen<?> s && s.getTitle().getString().equals(listingTitle)
+				&& s.getMenu().containerId == listingId;
 	}
 
 	/** Item kam nach dem Timeout doch noch an: trotzdem als Kauf verbuchen. */
