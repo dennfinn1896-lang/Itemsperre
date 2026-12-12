@@ -58,14 +58,11 @@ jobs:
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
           body() { javap -p -c -classpath "$jars" "$1" 2>/dev/null | awk -v m="$2" 'index($0,m){p=1} p&&/^$/{exit} p' | grep -E '^  [a-z]|invoke|getfield|putfield|new |checkcast' | sed 's/^ *[0-9]*: //' | cut -c1-190; }
-          for c in com.mojang.renderpearl.api.commands.CommandEncoder com.mojang.blaze3d.platform.NativeImage com.mojang.blaze3d.pipeline.RenderTarget com.mojang.renderpearl.api.textures.GpuTexture com.mojang.renderpearl.api.buffers.GpuBuffer; do
-            echo "=== $c"; javap -p -classpath "$jars" $c | grep -vE 'lambda|private' | cut -c1-230
-          done
-          echo "=== GUI"; javap -p -classpath "$jars" net.minecraft.client.gui.Gui | grep -E 'extractRenderState|class ' | cut -c1-200
-          echo "=== MC"; javap -p -classpath "$jars" net.minecraft.client.Minecraft | grep -E 'DeltaTracker|getMainRenderTarget|gameRenderer|getWindow|screen' | cut -c1-200
-          echo "=== GR.render"; body net.minecraft.client.gui.render.GuiRenderer "public void render();"
-          echo "=== GR.endFrame"; body net.minecraft.client.gui.render.GuiRenderer "public void endFrame();"
-          echo "=== SHOT"; body net.minecraft.client.Screenshot "public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, int"
+          echo "=== GUI.extract"; body net.minecraft.client.gui.Gui "public void extractRenderState(net.minecraft.client.DeltaTracker"
+          echo "=== TT"; javap -p -classpath "$jars" com.mojang.blaze3d.pipeline.TextureTarget | cut -c1-200
+          echo "=== RENDERSYSTEM"; javap -p -classpath "$jars" com.mojang.blaze3d.systems.RenderSystem | grep -E 'getDevice|createCommandEncoder' | cut -c1-200
+          echo "=== SHOTFULL"; javap -p -c -classpath "$jars" net.minecraft.client.Screenshot | grep -E 'takeScreenshot|invoke|Method' | head -40 | cut -c1-200
+          echo "=== MCRT"; javap -p -classpath "$jars" net.minecraft.client.Minecraft | grep -i 'RenderTarget' | cut -c1-200
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}
