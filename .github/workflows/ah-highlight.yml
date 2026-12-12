@@ -57,13 +57,15 @@ jobs:
         if: always()
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
-          body() { javap -p -c -classpath "$jars" "$1" 2>/dev/null | awk -v m="$2" 'index($0,m){p=1} p&&/^$/{exit} p' | grep -E '^  [a-z]|invoke|getfield|putfield|new |checkcast' | sed 's/^ *[0-9]*: //' | cut -c1-170; }
-          echo "=== RENDER"; body net.minecraft.client.renderer.GameRenderer "public void render();"
-          echo "=== EXTRACT"; body net.minecraft.client.renderer.GameRenderer "public void extract(net.minecraft.client.DeltaTracker, boolean);"
-          echo "=== GUIRENDERER"; javap -p -classpath "$jars" net.minecraft.client.gui.render.GuiRenderer | cut -c1-200
-          echo "=== GUIRENDERSTATE"; javap -p -classpath "$jars" net.minecraft.client.renderer.state.gui.GuiRenderState | cut -c1-200
-          echo "=== GUIEXTRACTOR"; javap -p -classpath "$jars" net.minecraft.client.gui.GuiGraphicsExtractor | head -12 | cut -c1-200
-          echo "=== SHOT"; body net.minecraft.client.Screenshot "public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, int, java.util.function.Consumer"
+          body() { javap -p -c -classpath "$jars" "$1" 2>/dev/null | awk -v m="$2" 'index($0,m){p=1} p&&/^$/{exit} p' | grep -E '^  [a-z]|invoke|getfield|putfield|new |checkcast' | sed 's/^ *[0-9]*: //' | cut -c1-190; }
+          for c in com.mojang.renderpearl.api.commands.CommandEncoder com.mojang.blaze3d.platform.NativeImage com.mojang.blaze3d.pipeline.RenderTarget com.mojang.renderpearl.api.textures.GpuTexture com.mojang.renderpearl.api.buffers.GpuBuffer; do
+            echo "=== $c"; javap -p -classpath "$jars" $c | grep -vE 'lambda|private' | cut -c1-230
+          done
+          echo "=== GUI"; javap -p -classpath "$jars" net.minecraft.client.gui.Gui | grep -E 'extractRenderState|class ' | cut -c1-200
+          echo "=== MC"; javap -p -classpath "$jars" net.minecraft.client.Minecraft | grep -E 'DeltaTracker|getMainRenderTarget|gameRenderer|getWindow|screen' | cut -c1-200
+          echo "=== GR.render"; body net.minecraft.client.gui.render.GuiRenderer "public void render();"
+          echo "=== GR.endFrame"; body net.minecraft.client.gui.render.GuiRenderer "public void endFrame();"
+          echo "=== SHOT"; body net.minecraft.client.Screenshot "public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, int"
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}
