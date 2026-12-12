@@ -57,13 +57,13 @@ jobs:
         if: always()
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
-          for j in $(echo "$jars" | tr ':' ' '); do
-            unzip -l "$j" 2>/dev/null | grep -iE 'Screenshot|GuiRenderer|GameRenderer\.class|GuiRenderState|DrawContext.class|GuiGraphics.class|GuiGraphicsExtractor.class|RenderTarget.class|Framebuffer.class|Window.class' | awk '{print $4}' | head -40
-          done | sort -u | sed 's/^/CLS /'
-          for c in net.minecraft.client.renderer.GameRenderer net.minecraft.client.render.GameRenderer net.minecraft.client.Screenshot net.minecraft.client.util.ScreenshotRecorder net.minecraft.client.renderer.GuiRenderer net.minecraft.client.gui.render.GuiRenderer; do
-            echo "=== $c"
-            javap -p -classpath "$jars" $c 2>/dev/null | head -80
-          done
+          body() { javap -p -c -classpath "$jars" "$1" 2>/dev/null | awk -v m="$2" 'index($0,m){p=1} p&&/^$/{exit} p' | grep -E '^  [a-z]|invoke|getfield|putfield|new |checkcast' | sed 's/^ *[0-9]*: //' | cut -c1-170; }
+          echo "=== RENDER"; body net.minecraft.client.renderer.GameRenderer "public void render();"
+          echo "=== EXTRACT"; body net.minecraft.client.renderer.GameRenderer "public void extract(net.minecraft.client.DeltaTracker, boolean);"
+          echo "=== GUIRENDERER"; javap -p -classpath "$jars" net.minecraft.client.gui.render.GuiRenderer | cut -c1-200
+          echo "=== GUIRENDERSTATE"; javap -p -classpath "$jars" net.minecraft.client.renderer.state.gui.GuiRenderState | cut -c1-200
+          echo "=== GUIEXTRACTOR"; javap -p -classpath "$jars" net.minecraft.client.gui.GuiGraphicsExtractor | head -12 | cut -c1-200
+          echo "=== SHOT"; body net.minecraft.client.Screenshot "public static void takeScreenshot(com.mojang.blaze3d.pipeline.RenderTarget, int, java.util.function.Consumer"
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}
