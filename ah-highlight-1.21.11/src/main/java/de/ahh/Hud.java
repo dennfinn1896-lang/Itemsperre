@@ -53,6 +53,7 @@ public final class Hud {
 	private static final float S = 0.75f;
 
 	public static void render(DrawContext g, int screenWidth, boolean inScreen) {
+		if (Config.clipMode) return;
 		long now = System.currentTimeMillis();
 		boolean showStatus = !status.isEmpty() && now < statusUntil;
 		boolean auto = Buyer.autoActive();

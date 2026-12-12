@@ -72,7 +72,7 @@ public class ItemScreen extends Screen {
 	}
 
 	private static Text minLabel() {
-		return Text.literal("Mindest-Profit (Auto): " + (Config.autoMinProfit <= 0 ? "Aus" : "ab " + Hud.shortMoney(Config.autoMinProfit)));
+		return Text.literal("Min.-Profit: " + (Config.autoMinProfit <= 0 ? "Aus" : "ab " + Hud.shortMoney(Config.autoMinProfit)));
 	}
 
 	private static int next(int[] steps, int current) {
@@ -146,7 +146,12 @@ public class ItemScreen extends Screen {
 			Config.autoMinProfit = next(PROFITS, Config.autoMinProfit);
 			Config.saveSettings();
 			b.setMessage(minLabel());
-		}).dimensions(left(), 130, 300, 20).build());
+		}).dimensions(left(), 130, 148, 20).build());
+
+		addDrawableChild(ButtonWidget.builder(onOff("Clip-Modus", Config.clipMode), b -> {
+			Config.toggleClip();
+			b.setMessage(onOff("Clip-Modus", Config.clipMode));
+		}).dimensions(left() + 152, 130, 148, 20).build());
 
 		setInitialFocus(search);
 		filter();

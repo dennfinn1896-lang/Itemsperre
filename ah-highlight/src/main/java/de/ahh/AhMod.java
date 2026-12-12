@@ -18,8 +18,12 @@ public class AhMod implements ClientModInitializer {
 		// 79 = Taste O
 		KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.open", 79, category));
 
+		// 85 = Taste U: Clip-Modus (Markierungen und Anzeige aus)
+		KeyMapping clip = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.clip", 85, category));
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);
+			while (clip.consumeClick()) Config.toggleClip();
 			while (open.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {
 					client.setScreenAndShow(new ItemScreen());

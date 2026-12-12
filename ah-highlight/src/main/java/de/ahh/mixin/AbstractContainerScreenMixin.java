@@ -27,7 +27,7 @@ public abstract class AbstractContainerScreenMixin {
 	/** Farbiger Hintergrund fuer Angebote unter deinem Preis (je mehr Profit, desto roter). */
 	@Inject(method = "extractSlot", at = @At("HEAD"))
 	private void ahh$highlight(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-		if (slot.container instanceof Inventory) return;
+		if (de.ahh.Config.clipMode || slot.container instanceof Inventory) return;
 		ItemStack stack = slot.getItem();
 		if (stack.isEmpty()) return;
 		double profit = Prices.profit(stack);
@@ -50,6 +50,11 @@ public abstract class AbstractContainerScreenMixin {
 	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void ahh$buy(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		if (event.key() == 85 && !(((AbstractContainerScreen<?>) (Object) this).getFocused() instanceof EditBox)) { // U = Clip-Modus
+			de.ahh.Config.toggleClip();
+			cir.setReturnValue(true);
+			return;
+		}
 		if (event.key() != 80) return; // GLFW_KEY_P
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
 		if (self instanceof CreativeModeInventoryScreen) return;

@@ -19,8 +19,13 @@ public class AhMod implements ClientModInitializer {
 		KeyBinding open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.ahhighlight.open",
 				InputUtil.Type.KEYSYM, 79, KeyBinding.Category.create(Identifier.of("ahhighlight", "main"))));
 
+		// 85 = Taste U: Clip-Modus (Markierungen und Anzeige aus)
+		KeyBinding clip = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.ahhighlight.clip",
+				InputUtil.Type.KEYSYM, 85, KeyBinding.Category.create(Identifier.of("ahhighlight", "main"))));
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);
+			while (clip.wasPressed()) Config.toggleClip();
 			while (open.wasPressed()) {
 				if (client.player != null && client.currentScreen == null) {
 					client.setScreen(new ItemScreen());

@@ -27,7 +27,7 @@ public abstract class HandledScreenMixin {
 	/** Farbiger Hintergrund fuer Angebote unter deinem Preis (je mehr Profit, desto roter). */
 	@Inject(method = "drawSlot", at = @At("HEAD"))
 	private void ahh$highlight(DrawContext g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-		if (slot.inventory instanceof PlayerInventory) return;
+		if (de.ahh.Config.clipMode || slot.inventory instanceof PlayerInventory) return;
 		ItemStack stack = slot.getStack();
 		if (stack.isEmpty()) return;
 		double profit = Prices.profit(stack);
@@ -50,6 +50,11 @@ public abstract class HandledScreenMixin {
 	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void ahh$buy(KeyInput event, CallbackInfoReturnable<Boolean> cir) {
+		if (event.key() == 85 && !(((HandledScreen<?>) (Object) this).getFocused() instanceof TextFieldWidget)) { // U = Clip-Modus
+			de.ahh.Config.toggleClip();
+			cir.setReturnValue(true);
+			return;
+		}
 		if (event.key() != 80) return; // GLFW_KEY_P
 		HandledScreen<?> self = (HandledScreen<?>) (Object) this;
 		if (self instanceof CreativeInventoryScreen) return;
