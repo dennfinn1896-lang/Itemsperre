@@ -18,6 +18,9 @@ jobs:
           - mc: '1.21.11'
             dir: ah-highlight-1.21.11
             prop: fabric_version
+          - mc: '26.2'
+            dir: aha-clips
+            prop: fabric_api_version
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -53,20 +56,12 @@ jobs:
             echo "== $c"
             javap -p -s -classpath "$jars" $c 2>/dev/null | grep -A1 -E ' (drawSlot|renderSlot|extractSlot|render|extractRenderState|keyPressed)\(|Slot (hoveredSlot|focusedSlot)' || true
           done
-      - name: Recon Render-API
-        if: always()
-        run: |
-          jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
-          body() { javap -p -c -classpath "$jars" "$1" 2>/dev/null | awk -v m="$2" 'index($0,m){p=1} p&&/^$/{exit} p' | grep -E '^  [a-z]|invoke|getfield|putfield|new |checkcast' | sed 's/^ *[0-9]*: //' | cut -c1-190; }
-          echo "=== GUI.extract"; body net.minecraft.client.gui.Gui "public void extractRenderState(net.minecraft.client.DeltaTracker"
-          echo "=== TT"; javap -p -classpath "$jars" com.mojang.blaze3d.pipeline.TextureTarget | cut -c1-200
-          echo "=== RENDERSYSTEM"; javap -p -classpath "$jars" com.mojang.blaze3d.systems.RenderSystem | grep -E 'getDevice|createCommandEncoder' | cut -c1-200
-          echo "=== SHOTFULL"; javap -p -c -classpath "$jars" net.minecraft.client.Screenshot | grep -E 'takeScreenshot|invoke|Method' | head -40 | cut -c1-200
-          echo "=== MCRT"; javap -p -classpath "$jars" net.minecraft.client.Minecraft | grep -i 'RenderTarget' | cut -c1-200
       - uses: actions/upload-artifact@v4
         with:
-          name: jar-${{ matrix.mc }}
-          path: ${{ matrix.dir }}/build/libs/aha-highlights-*.jar
+          name: jar-${{ matrix.dir }}
+          path: |
+            ${{ matrix.dir }}/build/libs/aha-highlights-*.jar
+            ${{ matrix.dir }}/build/libs/aha-clips-*.jar
   release:
     needs: build
     runs-on: ubuntu-latest
@@ -80,6 +75,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          files=$(ls jars/aha-highlights-*.jar | grep -v -- '-sources')
+          files=$(ls jars/aha-*.jar | grep -v -- '-sources')
           ls -la jars
-          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 1.21.11 und 26.2 (je eine JAR). Benoetigt Fabric API. O = Menue, P = kaufen / Auto-Kaufen." --latest=false
+          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Aha Highlights (1.21.11 und 26.2) und Aha Clips (nur 26.2, braucht ffmpeg). Benoetigt Fabric API. O = Menue, P = kaufen, K = Clip speichern, J = Aufnahme an/aus." --latest=false

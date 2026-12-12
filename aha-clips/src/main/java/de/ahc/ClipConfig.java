@@ -1,0 +1,41 @@
+package de.ahc;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+public class ClipConfig {
+	public static String ffmpeg = "ffmpeg";
+	public static int seconds = 30;
+	public static int fps = 30;
+	public static int height = 720;
+	public static boolean autoStart = true;
+
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("aha-clips.json"); }
+
+	static class Data { String ffmpeg = "ffmpeg"; int seconds = 30; int fps = 30; int height = 720; boolean autoStart = true; }
+
+	public static void load() {
+		try {
+			Path p = file();
+			if (Files.exists(p)) {
+				Data d = GSON.fromJson(Files.readString(p), Data.class);
+				if (d != null) {
+					ffmpeg = d.ffmpeg == null || d.ffmpeg.isBlank() ? "ffmpeg" : d.ffmpeg;
+					seconds = Math.max(5, Math.min(120, d.seconds));
+					fps = Math.max(10, Math.min(60, d.fps));
+					height = Math.max(240, Math.min(1080, d.height));
+					autoStart = d.autoStart;
+				}
+			} else {
+				Files.writeString(p, GSON.toJson(new Data()));
+			}
+		} catch (Exception e) {
+			System.err.println("[Aha Clips] Config: " + e);
+		}
+	}
+}
