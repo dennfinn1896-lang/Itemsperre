@@ -22,6 +22,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin {
 	@Shadow
+	protected int x;
+
+	@Shadow
+	protected int y;
+
+	@Shadow
 	protected Slot focusedSlot;
 
 	/** Farbiger Hintergrund fuer Angebote unter deinem Preis (je mehr Profit, desto roter). */
@@ -45,6 +51,7 @@ public abstract class HandledScreenMixin {
 	@Inject(method = "render", at = @At("TAIL"))
 	private void ahh$hud(DrawContext g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
 		Hud.render(g, MinecraftClient.getInstance().getWindow().getScaledWidth(), true);
+		de.ahh.Fx.render(g, this.x, this.y, mouseX, mouseY, ((HandledScreen<?>) (Object) this).getScreenHandler().syncId);
 	}
 
 	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */

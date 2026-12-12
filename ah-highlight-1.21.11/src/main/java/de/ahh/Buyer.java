@@ -379,6 +379,7 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Helfer
 
 	private static void click(MinecraftClient mc, ScreenHandler menu, Slot slot) {
+		Fx.clicked(slot, menu.syncId);
 		mc.interactionManager.clickSlot(menu.syncId, slot.id, 0, SlotActionType.PICKUP, mc.player);
 	}
 

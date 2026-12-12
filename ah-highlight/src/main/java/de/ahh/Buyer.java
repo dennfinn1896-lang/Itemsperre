@@ -379,6 +379,7 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Helfer
 
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
+		Fx.clicked(slot, menu.containerId);
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
 	}
 
