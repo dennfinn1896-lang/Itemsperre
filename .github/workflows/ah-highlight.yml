@@ -53,6 +53,17 @@ jobs:
             echo "== $c"
             javap -p -s -classpath "$jars" $c 2>/dev/null | grep -A1 -E ' (drawSlot|renderSlot|extractSlot|render|extractRenderState|keyPressed)\(|Slot (hoveredSlot|focusedSlot)' || true
           done
+      - name: Recon Render-API
+        if: always()
+        run: |
+          jars=$(find "$HOME/.gradle" . -name '*.jar' -path '*minecraft*' | tr '\n' ':')
+          for j in $(echo "$jars" | tr ':' ' '); do
+            unzip -l "$j" 2>/dev/null | grep -iE 'Screenshot|GuiRenderer|GameRenderer\.class|GuiRenderState|DrawContext.class|GuiGraphics.class|GuiGraphicsExtractor.class|RenderTarget.class|Framebuffer.class|Window.class' | awk '{print $4}' | head -40
+          done | sort -u | sed 's/^/CLS /'
+          for c in net.minecraft.client.renderer.GameRenderer net.minecraft.client.render.GameRenderer net.minecraft.client.Screenshot net.minecraft.client.util.ScreenshotRecorder net.minecraft.client.renderer.GuiRenderer net.minecraft.client.gui.render.GuiRenderer; do
+            echo "=== $c"
+            javap -p -classpath "$jars" $c 2>/dev/null | head -80
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}
