@@ -9,15 +9,15 @@ import net.fabricmc.loader.api.FabricLoader;
 public class ClipConfig {
 	public static String ffmpeg = "ffmpeg";
 	public static int seconds = 30;
-	public static int fps = 30;
+	public static int fps = 20;
 	public static int height = 720;
-	public static boolean autoStart = true;
+	public static boolean autoStart = false;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("aha-clips.json"); }
 
-	static class Data { String ffmpeg = "ffmpeg"; int seconds = 30; int fps = 30; int height = 720; boolean autoStart = true; }
+	static class Data { String ffmpeg = "ffmpeg"; int seconds = 30; int fps = 20; int height = 720; boolean autoStart = false; }
 
 	public static void load() {
 		try {

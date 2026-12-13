@@ -44,6 +44,7 @@ public class Recorder {
 	private static TextureTarget world;
 	private static int worldW, worldH;
 	private static boolean started = false;
+	private static boolean started2 = false;
 
 	private static final BlockingQueue<Frame> QUEUE = new ArrayBlockingQueue<>(6);
 	private static Thread writer;
@@ -62,7 +63,7 @@ public class Recorder {
 	}
 
 	public static void toggle() {
-		if (failed) { failed = false; }
+		if (failed) { failed = false; started2 = false; }
 		active = !active;
 		msg(active ? "Aha Clips: Aufnahme AN" : "Aha Clips: Aufnahme AUS");
 		if (!active) stopFfmpeg();
@@ -96,7 +97,7 @@ public class Recorder {
 
 	/** Wird direkt vor dem normalen GUI-Zeichnen aufgerufen. */
 	public static void beforeGui(GuiRenderer gr) {
-		if (!active || failed || busy || gui == null) return;
+		if (!active || failed || busy || gui == null || proc == null && started2) return;
 		long now = System.currentTimeMillis();
 		if (now - last < 1000L / ClipConfig.fps) return;
 		last = now;
@@ -122,7 +123,7 @@ public class Recorder {
 			consumed = true;
 			gr.render();
 			gr.endFrame();
-			int down = Math.max(1, h / ClipConfig.height);
+			int down = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height));
 			Screenshot.takeScreenshot(main, down, Recorder::onImage);
 			// 3) Welt zurueck, normalen Durchgang vorbereiten
 			enc.copyTextureToTexture(world.getColorTexture(), main.getColorTexture(), 0, 0, 0, 0, 0, w, h);
@@ -175,6 +176,7 @@ public class Recorder {
 					closeProc();
 					cw = f.w; ch = f.h;
 					out = startFfmpeg(cw, ch);
+					started2 = out != null;
 					if (out == null) { failed = true; msg("Aha Clips: ffmpeg nicht gefunden (config/aha-clips.json)"); return; }
 				}
 				out.write(f.data);
