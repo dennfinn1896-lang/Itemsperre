@@ -103,7 +103,7 @@ public class Recorder {
 			int w = main.width, h = main.height;
 			if (world == null || worldW != w || worldH != h) {
 				if (world != null) world.destroyBuffers();
-				world = new TextureTarget("ahaclips-world", w, h, main.getColorTexture().getFormat(), true);
+				world = new TextureTarget("ahaclips-world", w, h, true, main.getColorTexture().getFormat());
 				worldW = w; worldH = h;
 			}
 			var enc = RenderSystem.getDevice().createCommandEncoder();
