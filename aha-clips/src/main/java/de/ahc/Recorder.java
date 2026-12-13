@@ -55,7 +55,7 @@ public class Recorder {
 	private record Frame(int w, int h, byte[] data) {}
 
 	static Path bufferDir() { return FabricLoader.getInstance().getGameDir().resolve("aha-clips-buffer"); }
-	static Path clipDir() { return FabricLoader.getInstance().getGameDir().resolve("aha-clips"); }
+	static Path clipDir() { return ClipConfig.clipDir(); }
 
 	public static void remember(Gui g, DeltaTracker t, boolean a, boolean b) {
 		if (busy) return;
@@ -262,7 +262,7 @@ public class Recorder {
 					"-i", lst.toString(), "-c", "copy", "-movflags", "+faststart", out.toString())
 					.redirectErrorStream(true).redirectOutput(tmp.resolve("concat.log").toFile()).start();
 				int code = p.waitFor();
-				msg(code == 0 ? "Aha Clips: gespeichert -> aha-clips/" + out.getFileName() : "Aha Clips: Speichern fehlgeschlagen");
+				msg(code == 0 ? "Aha Clips: gespeichert -> " + out : "Aha Clips: Speichern fehlgeschlagen");
 				try (var s = Files.walk(tmp)) { s.sorted(Comparator.reverseOrder()).forEach(x -> x.toFile().delete()); }
 			} catch (Throwable e) {
 				System.err.println("[Aha Clips] Speichern: " + e);

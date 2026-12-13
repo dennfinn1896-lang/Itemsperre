@@ -12,12 +12,13 @@ public class ClipConfig {
 	public static int fps = 20;
 	public static int height = 720;
 	public static boolean autoStart = false;
+	public static String clipFolder = "";
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("aha-clips.json"); }
 
-	static class Data { String ffmpeg = "ffmpeg"; int seconds = 30; int fps = 20; int height = 720; boolean autoStart = false; }
+	static class Data { String ffmpeg = "ffmpeg"; int seconds = 30; int fps = 20; int height = 720; boolean autoStart = false; String clipFolder = ""; }
 
 	public static void load() {
 		try {
@@ -30,6 +31,7 @@ public class ClipConfig {
 					fps = Math.max(10, Math.min(60, d.fps));
 					height = Math.max(240, Math.min(1080, d.height));
 					autoStart = d.autoStart;
+					clipFolder = d.clipFolder == null ? "" : d.clipFolder.trim();
 				}
 			} else {
 				Files.writeString(p, GSON.toJson(new Data()));
@@ -37,5 +39,10 @@ public class ClipConfig {
 		} catch (Exception e) {
 			System.err.println("[Aha Clips] Config: " + e);
 		}
+	}
+
+	public static Path clipDir() {
+		if (!clipFolder.isEmpty()) return Path.of(clipFolder);
+		return Path.of(System.getProperty("user.home"), "Videos", "Aufzeichnungen");
 	}
 }
