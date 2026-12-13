@@ -77,7 +77,7 @@ public class Recorder {
 		if (pendingMsg != null) {
 			String m = pendingMsg; pendingMsg = null;
 			Minecraft mc = Minecraft.getInstance();
-			if (mc.player != null) mc.gui.setOverlayMessage(Component.literal(m), false);
+			if (mc.player != null) mc.player.sendSystemMessage(Component.literal(m));
 		}
 	}
 
@@ -103,7 +103,7 @@ public class Recorder {
 			int w = main.width, h = main.height;
 			if (world == null || worldW != w || worldH != h) {
 				if (world != null) world.destroyBuffers();
-				world = new TextureTarget("ahaclips-world", w, h, main.getColorTexture().getFormat(), main.getDepthTexture().getFormat());
+				world = new TextureTarget("ahaclips-world", w, h, main.getColorTexture().getFormat(), true);
 				worldW = w; worldH = h;
 			}
 			var enc = RenderSystem.getDevice().createCommandEncoder();
