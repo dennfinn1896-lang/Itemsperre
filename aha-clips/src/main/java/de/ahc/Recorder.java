@@ -83,6 +83,11 @@ public class Recorder {
 
 	static void msg(String s) { pendingMsg = s; }
 
+	private static boolean getClip() {
+		try { return Class.forName("de.ahh.Config").getField("clipMode").getBoolean(null); }
+		catch (Throwable t) { return false; }
+	}
+
 	private static void setClip(boolean v) {
 		try {
 			Class.forName("de.ahh.Config").getField("clipMode").setBoolean(null, v);
@@ -97,6 +102,8 @@ public class Recorder {
 		last = now;
 		busy = true;
 		boolean wasClip = false;
+		boolean userClip = getClip();
+		boolean consumed = false;
 		try {
 			Minecraft mc = Minecraft.getInstance();
 			RenderTarget main = mc.gameRenderer.mainRenderTarget();
@@ -112,21 +119,24 @@ public class Recorder {
 			// 2) sauberer Durchgang ohne Aha-Overlay
 			setClip(true); wasClip = true;
 			gui.extractRenderState(tracker, argA, argB);
+			consumed = true;
 			gr.render();
 			gr.endFrame();
 			int down = Math.max(1, h / ClipConfig.height);
 			Screenshot.takeScreenshot(main, down, Recorder::onImage);
 			// 3) Welt zurueck, normalen Durchgang vorbereiten
 			enc.copyTextureToTexture(world.getColorTexture(), main.getColorTexture(), 0, 0, 0, 0, 0, w, h);
-			setClip(false); wasClip = false;
+			setClip(userClip); wasClip = false;
 			gui.extractRenderState(tracker, argA, argB);
+			consumed = false;
 		} catch (Throwable t) {
 			failed = true;
 			System.err.println("[Aha Clips] Aufnahme-Fehler, deaktiviert: " + t);
 			t.printStackTrace();
 			msg("Aha Clips: Fehler - Aufnahme aus (siehe Log)");
 		} finally {
-			if (wasClip) setClip(false);
+			if (wasClip) setClip(userClip);
+			if (consumed) { try { gui.extractRenderState(tracker, argA, argB); } catch (Throwable ignored) { } }
 			busy = false;
 		}
 	}
