@@ -108,12 +108,14 @@ public class Recorder {
 		try {
 			Minecraft mc = Minecraft.getInstance();
 			RenderTarget main = mc.gameRenderer.mainRenderTarget();
-			int w = main.width, h = main.height;
+			int w = main.getColorTexture().getWidth(0), h = main.getColorTexture().getHeight(0);
 			if (world == null || worldW != w || worldH != h) {
 				if (world != null) world.destroyBuffers();
 				world = new TextureTarget("ahaclips-world", w, h, true, main.getColorTexture().getFormat());
 				worldW = w; worldH = h;
 			}
+			if (world.getColorTexture().getWidth(0) != w || world.getColorTexture().getHeight(0) != h)
+				throw new IllegalStateException("Texturgroesse " + world.getColorTexture().getWidth(0) + "x" + world.getColorTexture().getHeight(0) + " != " + w + "x" + h);
 			var enc = RenderSystem.getDevice().createCommandEncoder();
 			// 1) Welt (ohne Oberflaeche) sichern
 			enc.copyTextureToTexture(main.getColorTexture(), world.getColorTexture(), 0, 0, 0, 0, 0, w, h);
