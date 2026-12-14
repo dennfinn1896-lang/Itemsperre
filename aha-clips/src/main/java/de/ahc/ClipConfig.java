@@ -8,7 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 public class ClipConfig {
 	public static String ffmpeg = "ffmpeg";
-	public static int clipSeconds = 15;
+	public static int seconds = 15;
 	public static int fps = 20;
 	public static int height = 720;
 	public static boolean autoStart = false;
