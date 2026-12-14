@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Aha Clips",
   "authors": ["Yazibi"],
-  "description": "Nimmt im Hintergrund auf (720p) und speichert Clips ohne die Aha-Highlights-Markierungen. Benoetigt ffmpeg.",
+  "description": "Nimmt im Clip-Modus (U) von Aha Highlights auf (720p) und speichert mit K die letzten Sekunden. Benoetigt ffmpeg.",
   "environment": "client",
   "entrypoints": { "client": ["de.ahc.ClipsMod"] },
   "mixins": ["ahaclips.mixins.json"],

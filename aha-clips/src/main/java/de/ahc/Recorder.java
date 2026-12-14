@@ -1,9 +1,7 @@
 package de.ahc;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.File;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
@@ -19,30 +17,19 @@ import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.network.chat.Component;
 
 /**
- * Nimmt das Spiel auf. Pro Bild wird (ca. fps mal pro Sekunde) ein zweiter,
- * "sauberer" Durchgang gerendert: gleiche Welt, gleiche Oberflaeche, aber mit
- * ausgeschaltetem Aha-Highlights-Overlay. Nur dieses saubere Bild geht an ffmpeg.
- * Danach wird das normale Bild gezeichnet - der Spieler sieht alles wie immer.
+ * Nimmt das Spiel auf, solange der Clip-Modus von Aha Highlights (Taste U) an ist.
+ * Dann zeichnet Aha Highlights nichts, das Bild ist also sauber. Das Spielbild selbst wird nicht veraendert.
  */
 public class Recorder {
-	private static Gui gui;
-	private static DeltaTracker tracker;
-	private static boolean argA, argB;
-
-	private static boolean busy = false;
-	private static boolean active = false;
+	private static boolean active = true;
 	private static boolean failed = false;
 	private static long last = 0;
-	private static TextureTarget world;
-	private static int worldW, worldH;
 	private static boolean started = false;
 	private static boolean started2 = false;
 
@@ -57,22 +44,16 @@ public class Recorder {
 	static Path bufferDir() { return FabricLoader.getInstance().getGameDir().resolve("aha-clips-buffer"); }
 	static Path clipDir() { return ClipConfig.clipDir(); }
 
-	public static void remember(Gui g, DeltaTracker t, boolean a, boolean b) {
-		if (busy) return;
-		gui = g; tracker = t; argA = a; argB = b;
-	}
-
 	public static void toggle() {
 		if (failed) { failed = false; started2 = false; }
 		active = !active;
-		msg(active ? "Aha Clips: Aufnahme AN" : "Aha Clips: Aufnahme AUS");
+		msg(active ? "Aha Clips: bereit - nimmt im Clip-Modus (U) auf, K speichert" : "Aha Clips: Aufnahme AUS");
 		if (!active) stopFfmpeg();
 	}
 
 	public static void tick() {
 		if (!started) {
 			started = true;
-			active = ClipConfig.autoStart;
 			Runtime.getRuntime().addShutdownHook(new Thread(Recorder::stopFfmpeg));
 		}
 		if (pendingMsg != null) {
@@ -89,58 +70,27 @@ public class Recorder {
 		catch (Throwable t) { return false; }
 	}
 
-	private static void setClip(boolean v) {
-		try {
-			Class.forName("de.ahh.Config").getField("clipMode").setBoolean(null, v);
-		} catch (Throwable ignored) { }
+	private static boolean clipOn() {
+		try { return Class.forName("de.ahh.Config").getField("clipMode").getBoolean(null); }
+		catch (Throwable t) { return false; }
 	}
 
-	/** Wird direkt vor dem normalen GUI-Zeichnen aufgerufen. */
-	public static void beforeGui(GuiRenderer gr) {
-		if (!active || failed || busy || gui == null || proc == null && started2) return;
+	/** Nach dem normalen GUI-Zeichnen: nur im Clip-Modus (Aha-Overlay aus) das fertige Bild aufnehmen. */
+	public static void afterGui(GuiRenderer gr) {
+		if (!active || failed || !clipOn()) return;
 		long now = System.currentTimeMillis();
 		if (now - last < 1000L / ClipConfig.fps) return;
 		last = now;
-		busy = true;
-		boolean wasClip = false;
-		boolean userClip = getClip();
-		boolean consumed = false;
 		try {
-			Minecraft mc = Minecraft.getInstance();
-			RenderTarget main = mc.gameRenderer.mainRenderTarget();
-			int w = main.getColorTexture().getWidth(0), h = main.getColorTexture().getHeight(0);
-			if (world == null || worldW != w || worldH != h) {
-				if (world != null) world.destroyBuffers();
-				world = new TextureTarget("ahaclips-world", w, h, true, main.getColorTexture().getFormat());
-				worldW = w; worldH = h;
-			}
-			if (world.getColorTexture().getWidth(0) != w || world.getColorTexture().getHeight(0) != h)
-				throw new IllegalStateException("Texturgroesse " + world.getColorTexture().getWidth(0) + "x" + world.getColorTexture().getHeight(0) + " != " + w + "x" + h);
-			var enc = RenderSystem.getDevice().createCommandEncoder();
-			// 1) Welt (ohne Oberflaeche) sichern
-			enc.copyTextureToTexture(main.getColorTexture(), world.getColorTexture(), 0, 0, 0, 0, 0, w, h);
-			// 2) sauberer Durchgang ohne Aha-Overlay
-			setClip(true); wasClip = true;
-			gui.extractRenderState(tracker, argA, argB);
-			consumed = true;
-			gr.render();
-			gr.endFrame();
+			RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+			int h = main.getColorTexture().getHeight(0);
 			int down = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height));
 			Screenshot.takeScreenshot(main, down, Recorder::onImage);
-			// 3) Welt zurueck, normalen Durchgang vorbereiten
-			enc.copyTextureToTexture(world.getColorTexture(), main.getColorTexture(), 0, 0, 0, 0, 0, w, h);
-			setClip(userClip); wasClip = false;
-			gui.extractRenderState(tracker, argA, argB);
-			consumed = false;
 		} catch (Throwable t) {
 			failed = true;
 			System.err.println("[Aha Clips] Aufnahme-Fehler, deaktiviert: " + t);
 			t.printStackTrace();
 			msg("Aha Clips: Fehler - Aufnahme aus (siehe Log)");
-		} finally {
-			if (wasClip) setClip(userClip);
-			if (consumed) { try { gui.extractRenderState(tracker, argA, argB); } catch (Throwable ignored) { } }
-			busy = false;
 		}
 	}
 
@@ -168,12 +118,13 @@ public class Recorder {
 	}
 
 	private static void writeLoop() {
-		int cw = -1, ch = -1;
+		int cw = -1, ch = -1, idle = 0;
 		OutputStream out = null;
 		try {
 			while (!stopWriter) {
 				Frame f = QUEUE.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS);
-				if (f == null) continue;
+				if (f == null) { if (proc != null && ++idle >= 6) { closeProc(); cw = -1; ch = -1; idle = 0; } continue; }
+				idle = 0;
 				if (f.w != cw || f.h != ch || proc == null || !proc.isAlive()) {
 					closeProc();
 					cw = f.w; ch = f.h;

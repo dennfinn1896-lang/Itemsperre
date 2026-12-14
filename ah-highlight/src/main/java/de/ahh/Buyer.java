@@ -428,6 +428,7 @@ public final class Buyer {
 			if (s.container instanceof Inventory) continue;
 			ItemStack st = s.getItem();
 			if (st.isEmpty()) continue;
+			if (same(st, offer)) continue; // das gekaufte Item selbst ist nie der Bestaetigungsknopf
 			int sc = score(st);
 			if (sc > bestScore) {
 				bestScore = sc;

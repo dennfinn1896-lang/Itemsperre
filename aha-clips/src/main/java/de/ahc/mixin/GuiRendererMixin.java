@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiRenderer.class)
 public class GuiRendererMixin {
-	@Inject(method = "render()V", at = @At("HEAD"))
-	private void ahaclips$before(CallbackInfo ci) {
-		Recorder.beforeGui((GuiRenderer) (Object) this);
+	@Inject(method = "render()V", at = @At("TAIL"))
+	private void ahaclips$after(CallbackInfo ci) {
+		Recorder.afterGui((GuiRenderer) (Object) this);
 	}
 }
