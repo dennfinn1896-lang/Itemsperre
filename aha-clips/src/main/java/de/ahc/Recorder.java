@@ -46,7 +46,7 @@ public class Recorder {
 	private static boolean started = false;
 	private static boolean started2 = false;
 
-	private static final BlockingQueue<Frame> QUEUE = new ArrayBlockingQueue<>(6);
+	private static final BlockingQueue<Frame> QUEUE = new ArrayBlockingQueue<>(12);
 	private static Thread writer;
 	private static volatile Process proc;
 	private static volatile boolean stopWriter = false;
@@ -247,20 +247,20 @@ public class Recorder {
 				list.sort(Comparator.comparingLong(File::lastModified));
 				if (list.size() > need) list = list.subList(list.size() - need, list.size());
 				Path tmp = Files.createTempDirectory(bufferDir(), "save");
-				StringBuilder sb = new StringBuilder();
+				List<String> names = new ArrayList<>();
 				int i = 0;
 				for (File f : list) {
 					Path dst = tmp.resolve(String.format("p%02d.ts", i++));
 					Files.copy(f.toPath(), dst, StandardCopyOption.REPLACE_EXISTING);
-					sb.append("file '").append(dst.toString().replace("\\", "/")).append("'\n");
+					names.add(dst.getFileName().toString());
 				}
-				Path lst = tmp.resolve("list.txt");
-				Files.writeString(lst, sb.toString());
 				Files.createDirectories(clipDir());
 				Path out = clipDir().resolve("clip-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".mp4");
-				Process p = new ProcessBuilder(ClipConfig.ffmpeg, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-					"-i", lst.toString(), "-c", "copy", "-movflags", "+faststart", out.toString())
-					.redirectErrorStream(true).redirectOutput(tmp.resolve("concat.log").toFile()).start();
+				// Segmente als rohe Bytes zusammenhaengen und neu kodieren: robust gegen kaputte Zeitstempel/Keyframes
+				Process p = new ProcessBuilder(ClipConfig.ffmpeg, "-y", "-loglevel", "error", "-fflags", "+genpts+discardcorrupt",
+					"-i", "concat:" + String.join("|", names), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+					"-pix_fmt", "yuv420p", "-movflags", "+faststart", out.toString())
+					.directory(tmp.toFile()).redirectErrorStream(true).redirectOutput(tmp.resolve("concat.log").toFile()).start();
 				int code = p.waitFor();
 				msg(code == 0 ? "Aha Clips: gespeichert -> " + out : "Aha Clips: Speichern fehlgeschlagen");
 				try (var s = Files.walk(tmp)) { s.sorted(Comparator.reverseOrder()).forEach(x -> x.toFile().delete()); }
