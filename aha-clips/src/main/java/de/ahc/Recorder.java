@@ -30,6 +30,9 @@ public class Recorder {
 	private static boolean active = true;
 	private static boolean failed = false;
 	private static long last = 0;
+	private static int errors = 0;
+	private static volatile boolean saving = false;
+	private static volatile long lastFrameAt = 0;
 	private static boolean started = false;
 	private static boolean started2 = false;
 
@@ -83,14 +86,20 @@ public class Recorder {
 		last = now;
 		try {
 			RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-			int h = main.getColorTexture().getHeight(0);
-			int down = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height));
+			int w = main.getColorTexture().getWidth(0), h = main.getColorTexture().getHeight(0);
+			int down = 1;
+			for (int d = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height)); d <= 8; d++) {
+				if (w % d == 0 && h % d == 0) { down = d; break; }
+			}
 			Screenshot.takeScreenshot(main, down, Recorder::onImage);
+			errors = 0;
 		} catch (Throwable t) {
-			failed = true;
-			System.err.println("[Aha Clips] Aufnahme-Fehler, deaktiviert: " + t);
-			t.printStackTrace();
-			msg("Aha Clips: Fehler - Aufnahme aus (siehe Log)");
+			System.err.println("[Aha Clips] Bildfehler: " + t);
+			if (++errors == 1) msg("Aha Clips: Bildfehler: " + t);
+			if (errors >= 30) {
+				failed = true;
+				msg("Aha Clips: zu viele Fehler - Aufnahme aus (J = neu starten): " + t);
+			}
 		}
 	}
 
@@ -100,6 +109,7 @@ public class Recorder {
 			int[] px = img.getPixelsABGR();
 			ByteBuffer bb = ByteBuffer.allocate(px.length * 4).order(ByteOrder.LITTLE_ENDIAN);
 			bb.asIntBuffer().put(px);
+			lastFrameAt = System.currentTimeMillis();
 			QUEUE.offer(new Frame(w, h, bb.array())); // voll = Bild verwerfen
 			ensureWriter();
 		} catch (Throwable t) {
@@ -155,8 +165,8 @@ public class Recorder {
 				"-vf", "scale=-2:min(" + ClipConfig.height + "\\,ih),format=yuv420p",
 				"-fps_mode", "cfr", "-r", String.valueOf(ClipConfig.fps),
 				"-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-				"-force_key_frames", "expr:gte(t,n_forced*5)",
-				"-f", "segment", "-segment_time", "5", "-segment_wrap", "14",
+				"-force_key_frames", "expr:gte(t,n_forced*1)",
+				"-f", "segment", "-segment_time", "1", "-segment_wrap", "90",
 				"-segment_format", "mpegts", dir.resolve("seg%02d.ts").toString()));
 			ProcessBuilder pb = new ProcessBuilder(c);
 			pb.redirectErrorStream(true);
@@ -188,8 +198,11 @@ public class Recorder {
 	/** Letzte Sekunden als mp4 speichern. */
 	public static void saveClip() {
 		if (!active) { msg("Aha Clips: Aufnahme ist aus (J)"); return; }
+		if (saving) { msg("Aha Clips: speichert noch ..."); return; }
+		if (System.currentTimeMillis() - lastFrameAt > 20000) { msg("Aha Clips: keine aktuelle Aufnahme - Clip-Modus (U) an?"); return; }
+		saving = true;
 		msg("Aha Clips: speichere Clip ...");
-		int need = (int) Math.ceil(ClipConfig.seconds / 5.0) + 1;
+		int need = ClipConfig.seconds + 1;
 		Thread t = new Thread(() -> {
 			try {
 				File[] segs = bufferDir().toFile().listFiles((d, n) -> n.endsWith(".ts"));
@@ -201,12 +214,12 @@ public class Recorder {
 				List<String> names = new ArrayList<>();
 				int i = 0;
 				for (File f : list) {
-					Path dst = tmp.resolve(String.format("p%02d.ts", i++));
+					Path dst = tmp.resolve(String.format("p%03d.ts", i++));
 					Files.copy(f.toPath(), dst, StandardCopyOption.REPLACE_EXISTING);
 					names.add(dst.getFileName().toString());
 				}
 				Files.createDirectories(clipDir());
-				Path out = clipDir().resolve("clip-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".mp4");
+				Path out = clipDir().resolve("clip-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".mp4");
 				// Segmente als rohe Bytes zusammenhaengen und neu kodieren: robust gegen kaputte Zeitstempel/Keyframes
 				Process p = new ProcessBuilder(ClipConfig.ffmpeg, "-y", "-loglevel", "error", "-fflags", "+genpts+discardcorrupt",
 					"-i", "concat:" + String.join("|", names), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
@@ -218,6 +231,8 @@ public class Recorder {
 			} catch (Throwable e) {
 				System.err.println("[Aha Clips] Speichern: " + e);
 				msg("Aha Clips: Speichern fehlgeschlagen");
+			} finally {
+				saving = false;
 			}
 		}, "aha-clips-save");
 		t.setDaemon(true);
