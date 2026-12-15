@@ -11,6 +11,8 @@ public class SpecialItemRule {
 	public boolean anyModel;
 	/** Normalisierte Beschreibungszeilen des Originals (ohne Spielernamen/Seriennummern). Leer = Beschreibung wird nicht geprueft. */
 	public java.util.List<String> lore;
+	/** Gespeichertes Aussehen des Items (JSON), damit das Menue das echte Icon zeigt. */
+	public String icon;
 
 	public SpecialItemRule() {}
 

@@ -34,7 +34,7 @@ public class PriceScreen extends Screen {
 		super(Component.literal("AH-Preis"));
 		this.parent = parent;
 		this.item = item;
-		this.stack = new ItemStack(item);
+		this.stack = rule != null ? SpecialIcons.stackFor(rule) : new ItemStack(item);
 		this.rule = rule;
 		this.key = rule != null ? rule.key() : BuiltInRegistries.ITEM.getKey(item).toString();
 	}

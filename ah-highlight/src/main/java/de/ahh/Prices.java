@@ -34,7 +34,9 @@ public final class Prices {
 		SpecialItemRule special = null;
 		for (SpecialItemRule rule : Config.specialItems.values()) {
 			// mehrere Regeln koennen passen (z. B. Vorgabe ohne Preis + eigene): die mit dem hoechsten Preis gilt
-			if (SpecialItems.matches(stack, rule) && (special == null || rule.limit > special.limit)) special = rule;
+			if (!SpecialItems.matches(stack, rule)) continue;
+			if (rule.icon == null) SpecialIcons.capture(rule, stack);
+			if (special == null || rule.limit > special.limit) special = rule;
 		}
 		if (special != null) {
 			key = special.key();

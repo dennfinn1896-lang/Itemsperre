@@ -22,6 +22,7 @@ public final class SpecialItems {
 		SpecialItemRule rule = new SpecialItemRule(id, name, model, 0);
 		java.util.List<String> lore = new java.util.ArrayList<>(loreLines(stack));
 		if (!lore.isEmpty()) rule.lore = lore;
+		SpecialIcons.capture(rule, stack);
 		return rule;
 	}
 
