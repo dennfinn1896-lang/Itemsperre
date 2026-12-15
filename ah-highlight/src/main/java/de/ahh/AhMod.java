@@ -19,9 +19,9 @@ public class AhMod implements ClientModInitializer {
 		KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.open", 79, category));
 
 		ClipConfig.load();
-		// 75 = K (Clip speichern), 74 = J (Aufnahme an/aus)
+		// 75 = K (Clip speichern), 73 = I (Aufnahme an/aus)
 		KeyMapping save = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.clipsave", 75, category));
-		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.cliptoggle", 74, category));
+		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.cliptoggle", 73, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);

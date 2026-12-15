@@ -27,7 +27,7 @@ import net.minecraft.network.chat.Component;
  */
 public class Recorder {
 	private static boolean busy = false;
-	private static boolean active = true;
+	private static boolean active = false;
 	private static boolean failed = false;
 	private static long last = 0;
 	private static int errors = 0;
@@ -96,7 +96,7 @@ public class Recorder {
 					if (++errors == 1) msg("Aha Clips: Bildfehler: " + t);
 					if (errors >= 30) {
 						failed = true;
-						msg("Aha Clips: zu viele Fehler - Aufnahme aus (J = neu starten): " + t);
+						msg("Aha Clips: zu viele Fehler - Aufnahme aus (I = neu starten): " + t);
 					}
 				}
 			}
@@ -213,9 +213,9 @@ public class Recorder {
 
 	/** Letzte Sekunden als mp4 speichern. */
 	public static void saveClip() {
-		if (!active) { msg("Aha Clips: Aufnahme ist aus (J)"); return; }
+		if (!active) { msg("Aha Clips: Aufnahme ist aus (I)"); return; }
 		if (saving) { msg("Aha Clips: speichert noch ..."); return; }
-		if (System.currentTimeMillis() - lastFrameAt > 20000) { msg("Aha Clips: keine aktuelle Aufnahme (J = Aufnahme an?)"); return; }
+		if (System.currentTimeMillis() - lastFrameAt > 20000) { msg("Aha Clips: keine aktuelle Aufnahme (I = Aufnahme an?)"); return; }
 		saving = true;
 		msg("Aha Clips: speichere Clip ...");
 		int need = ClipConfig.seconds + 1;
