@@ -18,8 +18,8 @@ jobs:
           - mc: '1.21.11'
             dir: ah-highlight-1.21.11
             prop: fabric_version
-          - mc: '26.2'
-            dir: aha-clips
+          - mc: '26.3'
+            dir: ah-highlight
             prop: fabric_api_version
     defaults:
       run:
@@ -43,7 +43,7 @@ jobs:
       - name: Bauen
         run: |
           for i in 1 2 3 4; do
-            gradle build --stacktrace -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
+            gradle build --stacktrace -P${{ matrix.prop }}=${{ steps.api.outputs.version }} -Pminecraft_version=${{ matrix.mc }} && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
           done
@@ -58,7 +58,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: jar-${{ matrix.dir }}
+          name: jar-${{ matrix.dir }}-${{ matrix.mc }}
           path: |
             ${{ matrix.dir }}/build/libs/aha-highlights-*.jar
             ${{ matrix.dir }}/build/libs/aha-clips-*.jar
@@ -77,4 +77,4 @@ jobs:
         run: |
           files=$(ls jars/aha-*.jar | grep -v -- '-sources')
           ls -la jars
-          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Aha Highlights (1.21.11 und 26.2) und Aha Clips (nur 26.2, braucht ffmpeg). Benoetigt Fabric API. O = Menue, P = kaufen, K = Clip speichern, J = Aufnahme an/aus." --latest=false
+          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Aha Highlights fuer 26.3, 26.2 und 1.21.11. Benoetigt Fabric API. O = Menue, P = kaufen. Nur 26.x: Clips ohne Markierungen (ffmpeg noetig), K = Clip speichern, J = Aufnahme an/aus." --latest=false

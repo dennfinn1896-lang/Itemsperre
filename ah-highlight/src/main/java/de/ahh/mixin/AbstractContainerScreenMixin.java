@@ -33,35 +33,50 @@ public abstract class AbstractContainerScreenMixin {
 	/** Farbiger Hintergrund fuer Angebote unter deinem Preis (je mehr Profit, desto roter). */
 	@Inject(method = "extractSlot", at = @At("HEAD"))
 	private void ahh$highlight(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-		if (de.ahh.Config.clipMode || slot.container instanceof Inventory) return;
+		if (slot.container instanceof Inventory) return;
 		ItemStack stack = slot.getItem();
 		if (stack.isEmpty()) return;
 		double profit = Prices.profit(stack);
 		if (profit < 0) return;
 		int rgb = Prices.rgb(profit);
-		g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x90000000 | rgb);
+		if (de.ahh.Overlay.deferred()) {
+			// Waehrend der Aufnahme: erst nach dem Clip-Bild zeichnen, daher durchsichtiger (Item bleibt sichtbar)
+			final int x = this.leftPos + slot.x, y = this.topPos + slot.y;
+			de.ahh.Overlay.add(g, gg -> drawBox(gg, x, y, rgb, 0x60));
+			return;
+		}
+		drawBox(g, slot.x, slot.y, rgb, 0x90);
+	}
+
+	private static void drawBox(GuiGraphicsExtractor g, int x, int y, int rgb, int alpha) {
+		g.fill(x, y, x + 16, y + 16, (alpha << 24) | rgb);
 		int edge = 0xFF000000 | rgb;
-		g.fill(slot.x - 1, slot.y - 1, slot.x + 17, slot.y, edge);
-		g.fill(slot.x - 1, slot.y + 16, slot.x + 17, slot.y + 17, edge);
-		g.fill(slot.x - 1, slot.y, slot.x, slot.y + 16, edge);
-		g.fill(slot.x + 16, slot.y, slot.x + 17, slot.y + 16, edge);
+		g.fill(x - 1, y - 1, x + 17, y, edge);
+		g.fill(x - 1, y + 16, x + 17, y + 17, edge);
+		g.fill(x - 1, y, x, y + 16, edge);
+		g.fill(x + 16, y, x + 17, y + 16, edge);
 	}
 
 	/** Kaufanzeige oben rechts. */
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void ahh$hud(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-		Hud.render(g, Minecraft.getInstance().getWindow().getGuiScaledWidth(), true);
-		de.ahh.Fx.render(g, this.leftPos, this.topPos, mouseX, mouseY, ((AbstractContainerScreen<?>) (Object) this).getMenu().containerId);
+		final int sw = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+		final int lp = this.leftPos, tp = this.topPos;
+		final int menuId = ((AbstractContainerScreen<?>) (Object) this).getMenu().containerId;
+		if (de.ahh.Overlay.deferred()) {
+			de.ahh.Overlay.add(g, gg -> {
+				Hud.render(gg, sw, true);
+				de.ahh.Fx.render(gg, lp, tp, mouseX, mouseY, menuId);
+			});
+		} else {
+			Hud.render(g, sw, true);
+			de.ahh.Fx.render(g, lp, tp, mouseX, mouseY, menuId);
+		}
 	}
 
 	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void ahh$buy(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-		if (event.key() == 85 && !(((AbstractContainerScreen<?>) (Object) this).getFocused() instanceof EditBox)) { // U = Clip-Modus
-			de.ahh.Config.toggleClip();
-			cir.setReturnValue(true);
-			return;
-		}
 		if (event.key() != 80) return; // GLFW_KEY_P
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
 		if (self instanceof CreativeModeInventoryScreen) return;

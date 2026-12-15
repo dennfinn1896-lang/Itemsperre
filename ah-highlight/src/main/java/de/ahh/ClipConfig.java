@@ -1,4 +1,4 @@
-package de.ahc;
+package de.ahh;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

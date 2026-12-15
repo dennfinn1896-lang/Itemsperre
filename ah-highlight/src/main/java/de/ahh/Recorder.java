@@ -1,6 +1,5 @@
-package de.ahc;
+package de.ahh;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import java.io.OutputStream;
@@ -27,6 +26,7 @@ import net.minecraft.network.chat.Component;
  * Dann zeichnet Aha Highlights nichts, das Bild ist also sauber. Das Spielbild selbst wird nicht veraendert.
  */
 public class Recorder {
+	private static boolean busy = false;
 	private static boolean active = true;
 	private static boolean failed = false;
 	private static long last = 0;
@@ -50,7 +50,7 @@ public class Recorder {
 	public static void toggle() {
 		if (failed) { failed = false; started2 = false; }
 		active = !active;
-		msg(active ? "Aha Clips: bereit - nimmt im Clip-Modus (U) auf, K speichert" : "Aha Clips: Aufnahme AUS");
+		msg(active ? "Aha Clips: Aufnahme AN (K = letzte Sekunden speichern)" : "Aha Clips: Aufnahme AUS");
 		if (!active) stopFfmpeg();
 	}
 
@@ -68,37 +68,53 @@ public class Recorder {
 
 	static void msg(String s) { pendingMsg = s; }
 
-	private static boolean getClip() {
-		try { return Class.forName("de.ahh.Config").getField("clipMode").getBoolean(null); }
-		catch (Throwable t) { return false; }
-	}
-
-	private static boolean clipOn() {
-		try { return Class.forName("de.ahh.Config").getField("clipMode").getBoolean(null); }
-		catch (Throwable t) { return false; }
+	/** Nimmt gerade auf? Dann werden die Aha-Markierungen erst NACH der Aufnahme aufs Bild gezeichnet. */
+	public static boolean recording() {
+		if (!active || failed) return false;
+		Minecraft mc = Minecraft.getInstance();
+		return mc.level != null && mc.player != null;
 	}
 
 	/** Nach dem normalen GUI-Zeichnen: nur im Clip-Modus (Aha-Overlay aus) das fertige Bild aufnehmen. */
 	public static void afterGui(GuiRenderer gr) {
-		if (!active || failed || !clipOn()) return;
-		long now = System.currentTimeMillis();
-		if (now - last < 1000L / ClipConfig.fps) return;
-		last = now;
-		try {
-			RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-			int w = main.getColorTexture().getWidth(0), h = main.getColorTexture().getHeight(0);
-			int down = 1;
-			for (int d = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height)); d <= 8; d++) {
-				if (w % d == 0 && h % d == 0) { down = d; break; }
+		if (busy) return;
+		if (recording()) {
+			long now = System.currentTimeMillis();
+			if (now - last >= 1000L / ClipConfig.fps) {
+				last = now;
+				try {
+					Minecraft mc = Minecraft.getInstance();
+					int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
+					int down = 1;
+					for (int d = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height)); d <= 8; d++) {
+						if (w % d == 0 && h % d == 0) { down = d; break; }
+					}
+					// Bild ist jetzt fertig, aber noch OHNE Aha-Markierungen
+					Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), down, Recorder::onImage);
+					errors = 0;
+				} catch (Throwable t) {
+					System.err.println("[Aha Clips] Bildfehler: " + t);
+					if (++errors == 1) msg("Aha Clips: Bildfehler: " + t);
+					if (errors >= 30) {
+						failed = true;
+						msg("Aha Clips: zu viele Fehler - Aufnahme aus (J = neu starten): " + t);
+					}
+				}
 			}
-			Screenshot.takeScreenshot(main, down, Recorder::onImage);
-			errors = 0;
-		} catch (Throwable t) {
-			System.err.println("[Aha Clips] Bildfehler: " + t);
-			if (++errors == 1) msg("Aha Clips: Bildfehler: " + t);
-			if (errors >= 30) {
+		}
+		// Jetzt die Markierungen obendrauf zeichnen: du siehst sie, der Clip nicht
+		if (Overlay.pending()) {
+			busy = true;
+			try {
+				Overlay.flush();
+				gr.render();
+			} catch (Throwable t) {
+				System.err.println("[Aha Clips] Overlay-Fehler: " + t);
 				failed = true;
-				msg("Aha Clips: zu viele Fehler - Aufnahme aus (J = neu starten): " + t);
+				msg("Aha Clips: Overlay-Fehler - Aufnahme aus: " + t);
+			} finally {
+				Overlay.clear();
+				busy = false;
 			}
 		}
 	}
@@ -199,7 +215,7 @@ public class Recorder {
 	public static void saveClip() {
 		if (!active) { msg("Aha Clips: Aufnahme ist aus (J)"); return; }
 		if (saving) { msg("Aha Clips: speichert noch ..."); return; }
-		if (System.currentTimeMillis() - lastFrameAt > 20000) { msg("Aha Clips: keine aktuelle Aufnahme - Clip-Modus (U) an?"); return; }
+		if (System.currentTimeMillis() - lastFrameAt > 20000) { msg("Aha Clips: keine aktuelle Aufnahme (J = Aufnahme an?)"); return; }
 		saving = true;
 		msg("Aha Clips: speichere Clip ...");
 		int need = ClipConfig.seconds + 1;

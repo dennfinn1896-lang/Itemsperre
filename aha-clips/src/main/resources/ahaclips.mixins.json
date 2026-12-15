@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "de.ahc.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["GuiRendererMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

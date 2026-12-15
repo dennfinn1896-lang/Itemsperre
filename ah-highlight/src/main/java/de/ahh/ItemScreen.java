@@ -148,11 +148,6 @@ public class ItemScreen extends Screen {
 			b.setMessage(minLabel());
 		}).bounds(left(), 130, 148, 20).build());
 
-		addRenderableWidget(Button.builder(onOff("Clip-Modus", Config.clipMode), b -> {
-			Config.toggleClip();
-			b.setMessage(onOff("Clip-Modus", Config.clipMode));
-		}).bounds(left() + 152, 130, 148, 20).build());
-
 		setInitialFocus(search);
 		filter();
 	}

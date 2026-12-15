@@ -32,14 +32,6 @@ public final class Config {
 	public static int autoMax = 10;
 	/** Auto-Kauf ignoriert Angebote, bei denen der Gewinn (dein Preis minus Angebotspreis) kleiner ist. 0 = aus. */
 	public static int autoMinProfit = 0;
-	/** Clip-Modus: Markierungen und Kaufanzeige ausblenden (fuer Videos). Kaufen funktioniert weiter. */
-	public static boolean clipMode = false;
-
-	public static void toggleClip() {
-		clipMode = !clipMode;
-		saveSettings();
-		if (!clipMode) Hud.setStatus("Clip-Modus aus.");
-	}
 	/** Angebote, in deren Beschreibung einer dieser Namen steht (Verkaeufer), werden nie markiert oder gekauft. */
 	public static List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
 	/** Angebote mit genau diesem Gesamtpreis werden nie markiert oder gekauft. */
@@ -60,7 +52,6 @@ public final class Config {
 		int autoDelay = 4;
 		int autoMax = 10;
 		int autoMinProfit = 0;
-		boolean clipMode = false;
 		List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
 		List<Double> blockedPrices = new ArrayList<>(List.of(1.0, 2.0));
 	}
@@ -105,7 +96,6 @@ public final class Config {
 		autoDelay = Math.max(2, st.autoDelay);
 		autoMax = Math.max(1, st.autoMax);
 		autoMinProfit = Math.max(0, st.autoMinProfit);
-		clipMode = st.clipMode;
 		blockedSellers = st.blockedSellers != null ? st.blockedSellers : new ArrayList<>();
 		blockedPrices = st.blockedPrices != null ? st.blockedPrices : new ArrayList<>();
 		loadPresets();
@@ -160,7 +150,6 @@ public final class Config {
 		s.autoDelay = autoDelay;
 		s.autoMax = autoMax;
 		s.autoMinProfit = autoMinProfit;
-		s.clipMode = clipMode;
 		s.blockedSellers = blockedSellers;
 		s.blockedPrices = blockedPrices;
 		write(F_SETTINGS, s);

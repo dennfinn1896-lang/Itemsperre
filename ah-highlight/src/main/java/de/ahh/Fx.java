@@ -38,7 +38,7 @@ public final class Fx {
 	}
 
 	public static void render(GuiGraphicsExtractor g, int left, int top, int mouseX, int mouseY, int currentMenuId) {
-		if (Config.clipMode || slot == null || currentMenuId != menuId) return;
+		if (slot == null || currentMenuId != menuId) return;
 		long now = System.currentTimeMillis();
 		if (now - lastClick > VISIBLE) {
 			haveDraw = false;

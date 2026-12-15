@@ -18,12 +18,16 @@ public class AhMod implements ClientModInitializer {
 		// 79 = Taste O
 		KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.open", 79, category));
 
-		// 85 = Taste U: Clip-Modus (Markierungen und Anzeige aus)
-		KeyMapping clip = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.clip", 85, category));
+		ClipConfig.load();
+		// 75 = K (Clip speichern), 74 = J (Aufnahme an/aus)
+		KeyMapping save = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.clipsave", 75, category));
+		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ahhighlight.cliptoggle", 74, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);
-			while (clip.consumeClick()) Config.toggleClip();
+			while (save.consumeClick()) Recorder.saveClip();
+			while (toggle.consumeClick()) Recorder.toggle();
+			Recorder.tick();
 			while (open.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {
 					client.setScreenAndShow(new ItemScreen());
@@ -34,7 +38,11 @@ public class AhMod implements ClientModInitializer {
 		// Kaufanzeige auch im normalen Spiel (ohne offenes Menue)
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ahhighlight", "purchases"), (g, tick) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (mc.gui.screen() == null) Hud.render(g, mc.getWindow().getGuiScaledWidth(), false);
+			if (mc.gui.screen() == null) {
+				final int sw = mc.getWindow().getGuiScaledWidth();
+				if (Overlay.deferred()) Overlay.add(g, gg -> Hud.render(gg, sw, false));
+				else Hud.render(g, sw, false);
+			}
 		});
 	}
 }
