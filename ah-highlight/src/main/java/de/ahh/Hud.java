@@ -53,6 +53,7 @@ public final class Hud {
 	private static final float S = 0.75f;
 
 	public static void render(GuiGraphicsExtractor g, int screenWidth, boolean inScreen) {
+		if (Config.recentPurchases.isEmpty() && status.isEmpty() && !Buyer.autoActive()) return;
 		long now = System.currentTimeMillis();
 		boolean showStatus = !status.isEmpty() && now < statusUntil;
 		boolean auto = Buyer.autoActive();

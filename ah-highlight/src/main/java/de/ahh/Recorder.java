@@ -34,7 +34,6 @@ public class Recorder {
 	private static volatile boolean saving = false;
 	private static volatile long lastFrameAt = 0;
 	private static boolean started = false;
-	private static boolean started2 = false;
 
 	private static final BlockingQueue<Frame> QUEUE = new ArrayBlockingQueue<>(12);
 	private static Thread writer;
@@ -42,13 +41,13 @@ public class Recorder {
 	private static volatile boolean stopWriter = false;
 	private static String pendingMsg;
 
-	private record Frame(int w, int h, byte[] data) {}
+	private record Frame(int w, int h, int[] px) {}
 
 	static Path bufferDir() { return FabricLoader.getInstance().getGameDir().resolve("aha-clips-buffer"); }
 	static Path clipDir() { return ClipConfig.clipDir(); }
 
 	public static void toggle() {
-		if (failed) { failed = false; started2 = false; }
+		if (failed) failed = false;
 		active = !active;
 		msg(active ? "Aha Clips: Aufnahme AN (K = letzte Sekunden speichern)" : "Aha Clips: Aufnahme AUS");
 		if (!active) stopFfmpeg();
@@ -123,10 +122,8 @@ public class Recorder {
 		try {
 			int w = img.getWidth(), h = img.getHeight();
 			int[] px = img.getPixelsABGR();
-			ByteBuffer bb = ByteBuffer.allocate(px.length * 4).order(ByteOrder.LITTLE_ENDIAN);
-			bb.asIntBuffer().put(px);
 			lastFrameAt = System.currentTimeMillis();
-			QUEUE.offer(new Frame(w, h, bb.array())); // voll = Bild verwerfen
+			QUEUE.offer(new Frame(w, h, px)); // voll = Bild verwerfen; Umwandeln macht der Schreib-Thread
 			ensureWriter();
 		} catch (Throwable t) {
 			System.err.println("[Aha Clips] Bild: " + t);
@@ -146,6 +143,7 @@ public class Recorder {
 	private static void writeLoop() {
 		int cw = -1, ch = -1, idle = 0;
 		OutputStream out = null;
+		byte[] buf = null;
 		try {
 			while (!stopWriter) {
 				Frame f = QUEUE.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -155,10 +153,12 @@ public class Recorder {
 					closeProc();
 					cw = f.w; ch = f.h;
 					out = startFfmpeg(cw, ch);
-					started2 = out != null;
 					if (out == null) { failed = true; msg("Aha Clips: ffmpeg nicht gefunden (config/aha-clips.json)"); return; }
 				}
-				out.write(f.data);
+				int n = f.px.length * 4;
+				if (buf == null || buf.length != n) buf = new byte[n];
+				ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().put(f.px);
+				out.write(buf, 0, n);
 			}
 		} catch (Throwable t) {
 			System.err.println("[Aha Clips] Schreiben: " + t);

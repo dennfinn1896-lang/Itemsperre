@@ -61,8 +61,24 @@ public final class Prices {
 		return l * stack.getCount() - t;
 	}
 
+	private record Cached(int rev, int count, Object lore, double value) {}
+
+	/** Zwischenspeicher pro ItemStack: die Bewertung wird nicht mehr in jedem Bild neu berechnet. */
+	private static final java.util.Map<ItemStack, Cached> CACHE = new java.util.WeakHashMap<>();
+
 	/** Profit als Anteil 0..1 (0,9 = Angebot kostet nur 10 % deines Preises) oder -1, wenn nicht guenstig genug. */
 	public static double profit(ItemStack stack) {
+		if (stack.isEmpty()) return -1;
+		Object lore = stack.get(DataComponents.LORE);
+		Cached c = CACHE.get(stack);
+		int rev = Config.rev;
+		if (c != null && c.rev == rev && c.count == stack.getCount() && c.lore == lore) return c.value;
+		double v = computeProfit(stack);
+		CACHE.put(stack, new Cached(rev, stack.getCount(), lore, v));
+		return v;
+	}
+
+	private static double computeProfit(ItemStack stack) {
 		Double limit = limitFor(stack);
 		if (limit == null) return -1;
 		double total = totalPrice(stack);

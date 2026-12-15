@@ -82,6 +82,7 @@ public final class Config {
 	}
 
 	public static void load() {
+		rev++;
 		limits = read(F_LIMITS, new TypeToken<LinkedHashMap<String, Double>>() {}.getType(), new LinkedHashMap<>());
 		requiredEnchantments = read(F_ENCH,
 				new TypeToken<LinkedHashMap<String, LinkedHashMap<String, Integer>>>() {}.getType(), new LinkedHashMap<>());
@@ -137,13 +138,17 @@ public final class Config {
 		}
 	}
 
-	public static void saveLimits() { write(F_LIMITS, limits); }
-	public static void saveEnchantments() { write(F_ENCH, requiredEnchantments); }
-	public static void saveSpecialItems() { write(F_SPECIAL, specialItems); }
-	public static void saveTiers() { write(F_TIERS, tiers); }
+	/** Zaehlt hoch, wenn sich Preise/Regeln aendern (Zwischenspeicher in Prices wird dann ungueltig). */
+	public static volatile int rev = 0;
+
+	public static void saveLimits() { rev++; write(F_LIMITS, limits); }
+	public static void saveEnchantments() { rev++; write(F_ENCH, requiredEnchantments); }
+	public static void saveSpecialItems() { rev++; write(F_SPECIAL, specialItems); }
+	public static void saveTiers() { rev++; write(F_TIERS, tiers); }
 	public static void savePurchases() { write(F_PURCHASES, recentPurchases); }
 
 	public static void saveSettings() {
+		rev++;
 		Settings s = new Settings();
 		s.enabled = enabled;
 		s.autoBuy = autoBuy;
