@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "multikeybinds",
+  "version": "${version}",
+  "name": "Multi Keybinds",
+  "description": "Mehrere Tasten für dieselbe Aktion: jede Steuerung bekommt Zusatztasten.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["multikeybinds.MultiKeybindsClient"]
+  },
+  "mixins": ["multikeybinds.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
