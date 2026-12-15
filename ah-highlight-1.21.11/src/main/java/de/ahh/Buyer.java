@@ -427,7 +427,7 @@ public final class Buyer {
 		// Ein Bestaetigungsmenue hat nur wenige Items, eine Angebotsliste viele. In der Liste nie nach Farben klicken.
 		int filled = 0;
 		for (Slot s : menu.slots) {
-			if (!(s.container instanceof PlayerInventory) && !s.getItem().isEmpty()) filled++;
+			if (!(s.inventory instanceof PlayerInventory) && !s.getStack().isEmpty()) filled++;
 		}
 		int minScore = filled <= 15 ? 1 : 100;
 		for (Slot s : menu.slots) {
