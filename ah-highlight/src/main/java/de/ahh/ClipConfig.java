@@ -9,16 +9,17 @@ import net.fabricmc.loader.api.FabricLoader;
 public class ClipConfig {
 	public static String ffmpeg = "ffmpeg";
 	public static int seconds = 15;
-	public static int fps = 20;
-	public static int height = 720;
-	public static boolean autoStart = false;
+	public static int fps = 15;
+	public static int height = 480;
+	/** libx264 (CPU), oder h264_nvenc (Nvidia) / h264_amf (AMD) / h264_qsv (Intel) = schont die CPU. */
+	public static String encoder = "libx264";
 	public static String clipFolder = "";
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("aha-clips.json"); }
 
-	static class Data { String ffmpeg = "ffmpeg"; int clipSeconds = 15; int fps = 20; int height = 720; boolean autoStart = false; String clipFolder = ""; }
+	static class Data { String ffmpeg = "ffmpeg"; int clipSeconds = 15; int captureFps = 15; int videoHeight = 480; String encoder = "libx264"; String clipFolder = ""; }
 
 	public static void load() {
 		try {
@@ -28,9 +29,9 @@ public class ClipConfig {
 				if (d != null) {
 					ffmpeg = d.ffmpeg == null || d.ffmpeg.isBlank() ? "ffmpeg" : d.ffmpeg;
 					seconds = Math.max(5, Math.min(60, d.clipSeconds));
-					fps = Math.max(10, Math.min(60, d.fps));
-					height = Math.max(240, Math.min(1080, d.height));
-					autoStart = d.autoStart;
+					fps = Math.max(8, Math.min(60, d.captureFps));
+					height = Math.max(240, Math.min(1080, d.videoHeight));
+					encoder = d.encoder == null || d.encoder.isBlank() ? "libx264" : d.encoder.trim();
 					clipFolder = d.clipFolder == null ? "" : d.clipFolder.trim();
 				}
 			} else {

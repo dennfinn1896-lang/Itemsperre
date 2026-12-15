@@ -30,6 +30,8 @@ public class Recorder {
 	private static boolean active = false;
 	private static boolean failed = false;
 	private static long last = 0;
+	private static long lastCall = 0;
+	private static double frameMs = 8;
 	private static int errors = 0;
 	private static volatile boolean saving = false;
 	private static volatile long lastFrameAt = 0;
@@ -79,7 +81,12 @@ public class Recorder {
 		if (busy) return;
 		if (recording()) {
 			long now = System.currentTimeMillis();
-			if (now - last >= 1000L / ClipConfig.fps) {
+			// Läuft das Spiel selbst schon langsam, wird noch seltener aufgenommen (schont die FPS)
+			long dt = lastCall == 0 ? 0 : now - lastCall;
+			lastCall = now;
+			if (dt > 0 && dt < 1000) frameMs = frameMs * 0.9 + dt * 0.1;
+			int slow = frameMs > 33 ? 4 : frameMs > 22 ? 2 : 1;
+			if (now - last >= slow * 1000L / ClipConfig.fps) {
 				last = now;
 				try {
 					Minecraft mc = Minecraft.getInstance();
@@ -137,6 +144,7 @@ public class Recorder {
 		stopWriter = false;
 		writer = new Thread(Recorder::writeLoop, "aha-clips-writer");
 		writer.setDaemon(true);
+		writer.setPriority(Thread.MIN_PRIORITY);
 		writer.start();
 	}
 
@@ -180,8 +188,9 @@ public class Recorder {
 				"-f", "rawvideo", "-pix_fmt", "rgba", "-s", w + "x" + h, "-i", "-",
 				"-vf", "scale=-2:min(" + ClipConfig.height + "\\,ih),format=yuv420p",
 				"-fps_mode", "cfr", "-r", String.valueOf(ClipConfig.fps),
-				"-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-				"-force_key_frames", "expr:gte(t,n_forced*1)",
+				"-threads", "2"));
+			c.addAll(encoderArgs());
+			c.addAll(List.of("-force_key_frames", "expr:gte(t,n_forced*1)",
 				"-f", "segment", "-segment_time", "1", "-segment_wrap", "90",
 				"-segment_format", "mpegts", dir.resolve("seg%02d.ts").toString()));
 			ProcessBuilder pb = new ProcessBuilder(c);
@@ -194,6 +203,13 @@ public class Recorder {
 			System.err.println("[Aha Clips] ffmpeg-Start: " + t);
 			return null;
 		}
+	}
+
+	private static List<String> encoderArgs() {
+		String e = ClipConfig.encoder;
+		if (e.equals("h264_nvenc")) return List.of("-c:v", e, "-preset", "p1", "-tune", "ll", "-cq", "30");
+		if (!e.equals("libx264")) return List.of("-c:v", e);
+		return List.of("-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-crf", "30");
 	}
 
 	private static void closeProc() {
@@ -238,7 +254,7 @@ public class Recorder {
 				Path out = clipDir().resolve("clip-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".mp4");
 				// Segmente als rohe Bytes zusammenhaengen und neu kodieren: robust gegen kaputte Zeitstempel/Keyframes
 				Process p = new ProcessBuilder(ClipConfig.ffmpeg, "-y", "-loglevel", "error", "-fflags", "+genpts+discardcorrupt",
-					"-i", "concat:" + String.join("|", names), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+					"-i", "concat:" + String.join("|", names), "-threads", "2", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24",
 					"-pix_fmt", "yuv420p", "-movflags", "+faststart", out.toString())
 					.directory(tmp.toFile()).redirectErrorStream(true).redirectOutput(tmp.resolve("concat.log").toFile()).start();
 				int code = p.waitFor();
