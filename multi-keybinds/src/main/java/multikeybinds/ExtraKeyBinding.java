@@ -1,21 +1,20 @@
 package multikeybinds;
 
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 
 /**
  * Zusatztaste für eine bestehende Aktion. Startet unbelegt und wird ganz normal
  * im Steuerungs-Menü belegt und in options.txt gespeichert.
  */
-public class ExtraKeyBinding extends KeyBinding {
-    public final KeyBinding original;
+public class ExtraKeyBinding extends KeyMapping {
+    public final KeyMapping original;
     public final int index;
 
-    public ExtraKeyBinding(KeyBinding original, int index) {
-        super("key.multikeybinds." + original.getId() + "." + index,
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_UNKNOWN,
+    public ExtraKeyBinding(KeyMapping original, int index) {
+        super("key.multikeybinds." + original.getName() + "." + index,
+                InputConstants.Type.KEYBOARD,
+                -1 /* unbelegt */,
                 original.getCategory());
         this.original = original;
         this.index = index;

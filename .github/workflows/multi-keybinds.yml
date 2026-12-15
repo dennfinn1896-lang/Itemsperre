@@ -20,17 +20,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: current
-      - name: Neueste Fabric API suchen
-        id: api
-        run: |
-          v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -E '\+1\.21\.11$' | sort -V | tail -1)
-          echo "Fabric API: $v"
-          test -n "$v"
-          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Bauen
         run: |
           for i in 1 2 3 4; do
-            gradle build --stacktrace -Pfabric_version=${{ steps.api.outputs.version }} && exit 0
+            gradle build --stacktrace && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
           done
@@ -38,11 +31,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: multi-keybinds-jar
-          path: multi-keybinds/build/libs/multi-keybinds-*.jar
+          path: multi-keybinds/build/libs/multi-keybinds-1.0.0.jar
       - name: veroeffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          f=$(ls build/libs/multi-keybinds-*.jar | grep -v -- '-sources')
-          gh release create "multi-keybinds-${{ github.run_number }}" $f --target "${{ github.sha }}" --title "Multi Keybinds (Build ${{ github.run_number }})" --notes "Multi Keybinds fuer Minecraft 1.21.11. Benoetigt Fabric API." --latest=false
+        run: gh release create "multi-keybinds-${{ github.run_number }}" build/libs/multi-keybinds-1.0.0.jar --target "${{ github.sha }}" --title "Multi Keybinds (Build ${{ github.run_number }})" --notes "Multi Keybinds fuer Minecraft 26.3. Benoetigt Fabric API." --latest=false
