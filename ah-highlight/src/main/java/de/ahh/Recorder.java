@@ -31,6 +31,8 @@ public class Recorder {
 	private static boolean failed = false;
 	private static long last = 0;
 	private static long lastCall = 0;
+	private static long lastMenuAt = 0;
+	private static boolean cleaned = false;
 	private static double frameMs = 8;
 	private static int errors = 0;
 	private static volatile boolean saving = false;
@@ -73,7 +75,11 @@ public class Recorder {
 	public static boolean recording() {
 		if (!active || failed) return false;
 		Minecraft mc = Minecraft.getInstance();
-		return mc.level != null && mc.player != null;
+		if (mc.level == null || mc.player == null) return false;
+		if (!ClipConfig.onlyInMenus) return true;
+		long now = System.currentTimeMillis();
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) lastMenuAt = now;
+		return now - lastMenuAt < 3000;
 	}
 
 	/** Nach dem normalen GUI-Zeichnen: nur im Clip-Modus (Aha-Overlay aus) das fertige Bild aufnehmen. */
@@ -92,7 +98,7 @@ public class Recorder {
 					Minecraft mc = Minecraft.getInstance();
 					int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
 					int down = 1;
-					for (int d = Math.max(1, (int) Math.ceil(h / (double) ClipConfig.height)); d <= 8; d++) {
+					for (int d = Math.max(1, h / ClipConfig.height); d >= 1; d--) {
 						if (w % d == 0 && h % d == 0) { down = d; break; }
 					}
 					// Bild ist jetzt fertig, aber noch OHNE Aha-Markierungen
@@ -181,7 +187,10 @@ public class Recorder {
 		try {
 			Path dir = bufferDir();
 			Files.createDirectories(dir);
-			try (var s = Files.list(dir)) { s.forEach(p -> p.toFile().delete()); }
+			if (!cleaned) {
+				cleaned = true;
+				try (var s = Files.list(dir)) { s.forEach(p -> p.toFile().delete()); }
+			}
 			List<String> c = new ArrayList<>(List.of(
 				ClipConfig.ffmpeg, "-y", "-loglevel", "error",
 				"-use_wallclock_as_timestamps", "1",

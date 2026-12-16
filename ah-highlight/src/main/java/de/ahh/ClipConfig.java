@@ -10,8 +10,10 @@ public class ClipConfig {
 	public static String ffmpeg = "ffmpeg";
 	public static int seconds = 15;
 	public static int fps = 15;
-	public static int height = 480;
+	public static int height = 720;
 	/** libx264 (CPU), oder h264_nvenc (Nvidia) / h264_amf (AMD) / h264_qsv (Intel) = schont die CPU. */
+	/** Nur aufnehmen, solange ein Container (AH, Truhe) offen ist, plus 3 Sekunden danach. Schont die FPS in der Welt. */
+	public static boolean onlyInMenus = true;
 	public static String encoder = "libx264";
 	public static String clipFolder = "";
 
@@ -19,7 +21,7 @@ public class ClipConfig {
 
 	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("aha-clips.json"); }
 
-	static class Data { String ffmpeg = "ffmpeg"; int clipSeconds = 15; int captureFps = 15; int videoHeight = 480; String encoder = "libx264"; String clipFolder = ""; }
+	static class Data { String ffmpeg = "ffmpeg"; int clipSeconds = 15; int captureFps = 15; int videoHeight = 720; boolean onlyInMenus = true; String encoder = "libx264"; String clipFolder = ""; }
 
 	public static void load() {
 		try {
@@ -31,6 +33,7 @@ public class ClipConfig {
 					seconds = Math.max(5, Math.min(60, d.clipSeconds));
 					fps = Math.max(8, Math.min(60, d.captureFps));
 					height = Math.max(240, Math.min(1080, d.videoHeight));
+					onlyInMenus = d.onlyInMenus;
 					encoder = d.encoder == null || d.encoder.isBlank() ? "libx264" : d.encoder.trim();
 					clipFolder = d.clipFolder == null ? "" : d.clipFolder.trim();
 				}
