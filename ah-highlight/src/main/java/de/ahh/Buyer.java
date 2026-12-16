@@ -77,7 +77,7 @@ public final class Buyer {
 		AbstractContainerMenu menu = screen.getMenu();
 
 		// Auto-Modus: P schaltet die Schleife um (nur in einer Liste mit Preisen)
-		if (Config.autoBuy && hasOffers(menu)) {
+		if (Config.autoBuy && (hasOffers(menu) || findRefresh(menu) != null)) {
 			if (autoRunning) {
 				stopAuto("Auto-Kauf gestoppt.");
 			} else if (!Config.enabled) {
