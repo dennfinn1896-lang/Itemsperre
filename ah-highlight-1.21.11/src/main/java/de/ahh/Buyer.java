@@ -424,19 +424,13 @@ public final class Buyer {
 	private static Slot findConfirm(ScreenHandler menu) {
 		Slot best = null;
 		int bestScore = 0;
-		// Ein Bestaetigungsmenue hat nur wenige Items, eine Angebotsliste viele. In der Liste nie nach Farben klicken.
-		int filled = 0;
-		for (Slot s : menu.slots) {
-			if (!(s.inventory instanceof PlayerInventory) && !s.getStack().isEmpty()) filled++;
-		}
-		int minScore = filled <= 15 ? 1 : 100;
 		for (Slot s : menu.slots) {
 			if (s.inventory instanceof PlayerInventory) continue;
 			ItemStack st = s.getStack();
 			if (st.isEmpty()) continue;
 			if (same(st, offer)) continue; // das gekaufte Item selbst ist nie der Bestaetigungsknopf
 			int sc = score(st);
-			if (sc >= minScore && sc > bestScore) {
+			if (sc > bestScore) {
 				bestScore = sc;
 				best = s;
 			}
