@@ -75,6 +75,8 @@ public final class Buyer {
 	public static boolean tryStart(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
 		if (mc.player == null || mc.gameMode == null) return false;
 		AbstractContainerMenu menu = screen.getMenu();
+		Debug.log("P: titel='" + screen.getTitle().getString() + "' container=" + menu.containerId + " mod=" + Config.enabled + " autoKaufen=" + Config.autoBuy
+				+ " angebote=" + hasOffers(menu) + " aktualisieren=" + (findRefresh(menu) != null) + " slots=[" + describe(menu) + "]");
 
 		// Auto-Modus: P schaltet die Schleife um (nur in einer Liste mit Preisen)
 		if (Config.autoBuy && (hasOffers(menu) || findRefresh(menu) != null)) {
@@ -93,6 +95,7 @@ public final class Buyer {
 				reopenTries = 0;
 				reopenCooldown = 0;
 				autoCommand = lastCommand;
+				Debug.log("AUTO START befehl=" + autoCommand + " delay=" + Config.autoDelay + " max=" + Config.autoMax + " minProfit=" + Config.autoMinProfit);
 				Hud.setStatus("Auto-Kauf gestartet. P = Stop." + (autoCommand != null ? " (Neuöffnen: /" + autoCommand + ")" : ""));
 			}
 			return true;
@@ -104,7 +107,11 @@ public final class Buyer {
 		boolean pickBest = !hoveredOffer;
 
 		if (pickBest) {
-			if (!hasOffers(menu)) return false; // keine Auktionsliste -> P normal weiterverarbeiten
+			if (!hasOffers(menu)) {
+				Hud.setStatus(Config.autoBuy ? "P: keine Auktionsliste und kein Aktualisieren-Knopf erkannt." : "P: keine Angebote erkannt (Auto-Kaufen im Menü O ist AUS).");
+				return false;
+			}
+			if (false) return false; // keine Auktionsliste -> P normal weiterverarbeiten
 			if (!Config.enabled) {
 				Hud.setStatus("Mod ist ausgeschaltet (im Menü auf AN stellen).");
 				return true;
@@ -145,6 +152,7 @@ public final class Buyer {
 		}
 		int pct = (int) Math.round(Prices.profit(stack) * 100);
 
+		Debug.log("KAUF-KLICK slot=" + slot.index + " item='" + stack.getHoverName().getString() + "' material=" + BuiltInRegistries.ITEM.getKey(stack.getItem()) + " preis=" + total + " auto=" + auto);
 		offer = stack.copy();
 		offerTotal = total;
 		offerAuto = auto;
@@ -198,6 +206,7 @@ public final class Buyer {
 				boolean titleChanged = mc.gui.screen() instanceof AbstractContainerScreen<?> s
 						&& !s.getTitle().getString().equals(listingTitle);
 				if (newMenu || titleChanged) {
+					Debug.log("NEUES MENUE nach " + ticks + " Ticks: id=" + (menu == null ? -1 : menu.containerId) + " titel='" + (mc.gui.screen() instanceof AbstractContainerScreen<?> s2 ? s2.getTitle().getString() : "?") + "' slots=[" + (menu == null ? "" : describe(menu)) + "]");
 					state = State.WAIT_BUTTON;
 					ticks = 0;
 				} else if (ticks >= 2 && offerGone(menu)) {
@@ -221,6 +230,7 @@ public final class Buyer {
 					if (ticks > 30) fail("Bestätigungsknopf nicht erkannt. Slots: " + describe(menu), true);
 					return;
 				}
+				Debug.log("BESTAETIGEN slot=" + confirm.index + " item='" + confirm.getItem().getHoverName().getString() + "' material=" + BuiltInRegistries.ITEM.getKey(confirm.getItem().getItem()) + " score=" + score(confirm.getItem()));
 				click(mc, menu, confirm);
 				state = State.WAIT_ITEM;
 				ticks = 0;
@@ -267,7 +277,8 @@ public final class Buyer {
 			else return;
 		}
 
-		if (needRefresh && refresh != null) { // nach einem verlorenen Angebot erst neu laden
+		if (needRefresh && refresh != null) {
+			Debug.log("AKTUALISIEREN (nach Kauf/Verlust)"); // nach einem verlorenen Angebot erst neu laden
 			needRefresh = false;
 			click(mc, menu, refresh);
 			markRefresh(menu);
@@ -289,6 +300,7 @@ public final class Buyer {
 				return;
 			}
 			noRefresh = 0;
+			Debug.log("AKTUALISIEREN slot=" + refresh.index);
 			click(mc, menu, refresh);
 			markRefresh(menu);
 			sinceRefresh = 0;
@@ -308,6 +320,7 @@ public final class Buyer {
 		String cmd = autoCommand;
 		reopenTries++;
 		reopenCooldown = 30;
+		Debug.log("MENUE ZU -> /" + cmd + " (" + reopenTries + "/5)");
 		Hud.setStatus("Menü zu, öffne neu mit /" + cmd + " (" + reopenTries + "/5) ...");
 		mc.player.connection.sendCommand(cmd);
 	}
@@ -329,6 +342,7 @@ public final class Buyer {
 	}
 
 	private static void stopAuto(String msg) {
+		Debug.log("AUTO STOP: " + msg);
 		autoRunning = false;
 		if (msg != null) Hud.setStatus(msg);
 	}
@@ -356,6 +370,7 @@ public final class Buyer {
 	}
 
 	private static void fail(String msg, boolean fatal) {
+		Debug.log("FEHLER(" + (fatal ? "fatal" : "weiter") + ") in " + state + " nach " + ticks + " Ticks: " + msg);
 		if (state == State.WAIT_ITEM && !offer.isEmpty()) { // Bestaetigt, Item evtl. nur verspaetet
 			lateOffer = offer;
 			lateBase = invBefore;
@@ -379,6 +394,7 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Helfer
 
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
+		Debug.log("  klick container=" + menu.containerId + " slot=" + slot.index + " state=" + menu.getStateId() + " '" + slot.getItem().getHoverName().getString() + "'");
 		Fx.clicked(slot, menu.containerId);
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
 	}
