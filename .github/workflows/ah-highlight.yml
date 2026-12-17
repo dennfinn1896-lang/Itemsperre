@@ -1,7 +1,7 @@
 name: Aha Highlights bauen
 on:
   push:
-    branches: [ah-highlight]
+    branches: [ah-highlight-1.13-26.3]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,12 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mc: '26.2'
+          - mc: '26.3'
             dir: ah-highlight
             prop: fabric_api_version
-          - mc: '1.21.11'
-            dir: ah-highlight-1.21.11
-            prop: fabric_version
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -40,7 +37,7 @@ jobs:
       - name: Bauen
         run: |
           for i in 1 2 3 4; do
-            gradle build --stacktrace -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
+            gradle build --stacktrace -Pminecraft_version=${{ matrix.mc }} -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
           done
@@ -72,4 +69,4 @@ jobs:
         run: |
           files=$(ls jars/aha-highlights-*.jar | grep -v -- '-sources')
           ls -la jars
-          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 1.21.11 und 26.2 (je eine JAR). Benoetigt Fabric API. O = Menue, P = kaufen / Auto-Kaufen." --latest=false
+          gh release create "ah-highlight-${{ github.run_number }}" $files --target "${{ github.sha }}" --title "Aha Highlights (Build ${{ github.run_number }})" --notes "Fabric-Mod fuer Minecraft 26.3 (Stand 1.13.1). Benoetigt Fabric API. O = Menue, P = kaufen / Auto-Kaufen." --latest=false
