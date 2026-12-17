@@ -27,10 +27,10 @@ public class AhMod implements ClientModInitializer {
 			boolean down = scr instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
 					&& !(scr instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
 					&& !(scr.getFocused() instanceof net.minecraft.client.gui.components.EditBox)
-					&& com.mojang.blaze3d.platform.InputConstants.isKeyDown(client.getWindow(), 80);
+					&& org.lwjgl.glfw.GLFW.glfwGetKey(client.getWindow().handle(), 80) == 1;
 			if (down && !pWas && !Buyer.pHandled) {
 				var acs = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) scr;
-				Buyer.onP(client, acs, acs.getSlotUnderMouse());
+				Buyer.onP(client, acs, ((HoverAccess) (Object) acs).ahh$hovered());
 			}
 			if (!down) Buyer.pHandled = false;
 			pWas = down;

@@ -20,7 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin {
+public abstract class AbstractContainerScreenMixin implements de.ahh.HoverAccess {
+	@Override
+	public Slot ahh$hovered() {
+		return this.hoveredSlot;
+	}
+
 	@Shadow
 	protected Slot hoveredSlot;
 
