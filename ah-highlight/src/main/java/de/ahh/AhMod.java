@@ -22,23 +22,22 @@ public class AhMod implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);
-			// Ersatz fuer die Taste P, falls der Mixin-Hook in dieser Version nicht ausloest
-			net.minecraft.client.gui.screens.Screen scr = client.gui.screen();
-			boolean down = scr instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
-					&& !(scr instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
-					&& !(scr.getFocused() instanceof net.minecraft.client.gui.components.EditBox)
-					&& org.lwjgl.glfw.GLFW.glfwGetKey(client.getWindow().handle(), 80) == 1;
-			if (down && !pWas && !Buyer.pHandled) {
-				var acs = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) scr;
-				Buyer.onP(client, acs, ((HoverAccess) (Object) acs).ahh$hovered());
-			}
-			if (!down) Buyer.pHandled = false;
-			pWas = down;
 			while (open.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {
 					client.setScreenAndShow(new ItemScreen());
 				}
 			}
+		});
+
+		// Taste P ueber Fabric-Event (Ersatz, falls der Mixin-Hook nicht ausloest)
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+			if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> acs)) return;
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) return;
+			net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.allowKeyPress(screen).register((sc, event) -> {
+				if (event.key() != 80) return true;
+				if (sc.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return true;
+				return !Buyer.onP(client, acs, ((HoverAccess) (Object) acs).ahh$hovered());
+			});
 		});
 
 		// Kaufanzeige auch im normalen Spiel (ohne offenes Menue)
