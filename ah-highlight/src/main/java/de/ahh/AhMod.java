@@ -9,6 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 public class AhMod implements ClientModInitializer {
+	private static boolean pWas;
+
 	@Override
 	public void onInitializeClient() {
 		Config.load();
@@ -20,6 +22,18 @@ public class AhMod implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Buyer.tick(client);
+			// Ersatz fuer die Taste P, falls der Mixin-Hook in dieser Version nicht ausloest
+			net.minecraft.client.gui.screens.Screen scr = client.gui.screen();
+			boolean down = scr instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
+					&& !(scr instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
+					&& !(scr.getFocused() instanceof net.minecraft.client.gui.components.EditBox)
+					&& com.mojang.blaze3d.platform.InputConstants.isKeyDown(client.getWindow(), 80);
+			if (down && !pWas && !Buyer.pHandled) {
+				var acs = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) scr;
+				Buyer.onP(client, acs, acs.getSlotUnderMouse());
+			}
+			if (!down) Buyer.pHandled = false;
+			pWas = down;
 			while (open.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {
 					client.setScreenAndShow(new ItemScreen());

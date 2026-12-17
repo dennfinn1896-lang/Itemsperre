@@ -54,7 +54,7 @@ public abstract class AbstractContainerScreenMixin {
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
 		if (self instanceof CreativeModeInventoryScreen) return;
 		if (self.getFocused() instanceof EditBox) return;
-		if (Buyer.tryStart(Minecraft.getInstance(), self, this.hoveredSlot)) {
+		if (Buyer.onP(Minecraft.getInstance(), self, this.hoveredSlot)) {
 			cir.setReturnValue(true);
 		}
 	}

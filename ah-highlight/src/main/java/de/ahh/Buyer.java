@@ -72,6 +72,27 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Taste P
 
 	/** Gibt true zurueck, wenn die Taste verbraucht wurde. */
+	public static boolean pHandled;
+
+	/** P wurde gedrueckt: immer sichtbar melden, was erkannt wurde, dann normal starten. */
+	public static boolean onP(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
+		pHandled = true;
+		AbstractContainerMenu menu = screen.getMenu();
+		int total = 0, offers = 0;
+		for (Slot s : menu.slots) {
+			if (s.container instanceof Inventory) continue;
+			if (s.getItem().isEmpty()) continue;
+			total++;
+			if (Prices.totalPrice(s.getItem()) >= 0) offers++;
+		}
+		boolean res = tryStart(mc, screen, hovered);
+		if (!res) {
+			Hud.setStatus("P erkannt, aber keine Auktionsliste: " + offers + " Angebote mit Preis von " + total
+					+ " Items (Auto-Kaufen " + (Config.autoBuy ? "AN" : "AUS") + ").");
+		}
+		return res;
+	}
+
 	public static boolean tryStart(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
 		if (mc.player == null || mc.gameMode == null) return false;
 		AbstractContainerMenu menu = screen.getMenu();
