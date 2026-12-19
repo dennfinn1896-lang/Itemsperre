@@ -230,8 +230,7 @@ public class ItemScreen extends Screen {
 			boolean hov = e == hover;
 			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
 			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.ACCENT : 0xFF2E3547);
-			g.item(e.stack(), left() + 6, y + 2);
-			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 170), left() + 28, y + 7, Ui.TEXT);
+			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 190), left() + 8, y + 7, Ui.TEXT);
 			int nt = Config.tiers.getOrDefault(e.id(), java.util.List.of()).size();
 			String right = limit != null ? "bis " + Hud.money(limit) + (nt > 0 ? " (+" + nt + ")" : "") : hov ? "Preis einstellen" : "";
 			if (!right.isEmpty()) {
