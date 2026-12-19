@@ -228,7 +228,7 @@ public final class Buyer {
 				}
 			}
 			case WAIT_BUTTON -> {
-				if (ticks < 5 || menu == null) return;
+				if (ticks < Config.buyWait || menu == null) return;
 				if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>)) {
 					fail("Menü wurde geschlossen, mache weiter.", false);
 					return;

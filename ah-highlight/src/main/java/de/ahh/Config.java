@@ -28,6 +28,8 @@ public final class Config {
 	public static boolean autoBuy = false;
 	/** Ticks zwischen zwei Aktualisierungen (20 Ticks = 1 Sekunde). */
 	public static int autoDelay = 4;
+	/** Ticks Wartezeit, bevor das Bestaetigungsmenue angeklickt wird (einstellbar). */
+	public static int buyWait = 5;
 	/** Nach so vielen automatischen Kaeufen stoppt der Auto-Modus. */
 	public static int autoMax = 10;
 	/** Auto-Kauf ignoriert Angebote, bei denen der Gewinn (dein Preis minus Angebotspreis) kleiner ist. 0 = aus. */
@@ -50,6 +52,7 @@ public final class Config {
 		boolean enabled = true;
 		boolean autoBuy = false;
 		int autoDelay = 4;
+		int buyWait = 5;
 		int autoMax = 10;
 		int autoMinProfit = 0;
 		List<String> blockedSellers = new ArrayList<>(List.of("yayk"));
@@ -94,6 +97,7 @@ public final class Config {
 		enabled = st.enabled;
 		autoBuy = st.autoBuy;
 		autoDelay = Math.max(2, st.autoDelay);
+		buyWait = Math.max(3, Math.min(100, st.buyWait));
 		autoMax = Math.max(1, st.autoMax);
 		autoMinProfit = Math.max(0, st.autoMinProfit);
 		blockedSellers = st.blockedSellers != null ? st.blockedSellers : new ArrayList<>();
@@ -148,6 +152,7 @@ public final class Config {
 		s.enabled = enabled;
 		s.autoBuy = autoBuy;
 		s.autoDelay = autoDelay;
+		s.buyWait = buyWait;
 		s.autoMax = autoMax;
 		s.autoMinProfit = autoMinProfit;
 		s.blockedSellers = blockedSellers;
