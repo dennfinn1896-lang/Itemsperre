@@ -55,6 +55,7 @@ public class TierEditScreen extends Screen {
 				.bounds(cx - 100, y0 + 78, 98, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(cx + 2, y0 + 78, 98, 20).build());
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	private void save() {
@@ -84,13 +85,13 @@ public class TierEditScreen extends Screen {
 		super.extractRenderState(g, mx, my, delta);
 		int cx = this.width / 2;
 		int y0 = this.height / 2 - 40;
-		g.centeredText(this.font, "Gilt nur mit: " + tier.label(), cx, y0 + 36, 0xFF8E97AB);
+		g.centeredText(this.font, "Gilt nur mit: " + tier.label(), cx, y0 + 36, Ui.MUTED);
 		if (!error.isEmpty()) {
 			g.centeredText(this.font, error, cx, y0 + 102, 0xFFFF6666);
 		} else {
 			double v = PriceParser.parse(price.getValue());
 			if (!price.getValue().isBlank() && v > 0) {
-				g.centeredText(this.font, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 102, 0xFF80FF80);
+				g.centeredText(this.font, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 102, 0xFF9BEF7A);
 			}
 		}
 	}

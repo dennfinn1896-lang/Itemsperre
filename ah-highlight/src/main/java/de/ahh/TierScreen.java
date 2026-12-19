@@ -56,13 +56,14 @@ public class TierScreen extends Screen {
 				.bounds(this.width / 2 - 124, this.height - 28, 120, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(this.width / 2 + 4, this.height - 28, 120, 20).build());
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
 		g.centeredText(this.font, new ItemStack(item).getHoverName(), this.width / 2, 34, 0xFFFFFFFF);
-		g.centeredText(this.font, "Trifft mehrere Stufen zu, gilt der höchste Preis. Klick = ändern, X = löschen", this.width / 2, 46, 0xFF8E97AB);
+		g.centeredText(this.font, "Trifft mehrere Stufen zu, gilt der höchste Preis. Klick = ändern, X = löschen", this.width / 2, 46, Ui.MUTED);
 		List<Tier> tiers = tiers();
 		if (tiers.isEmpty()) {
 			g.centeredText(this.font, "Noch keine Stufen. Der Grundpreis gilt für alle Exemplare.", this.width / 2, TOP + 12, 0xFFCCCCCC);
@@ -76,7 +77,7 @@ public class TierScreen extends Screen {
 			g.fill(left(), y, left() + 2, y + ROW - 2, Ui.ACCENT);
 			g.text(this.font, this.font.plainSubstrByWidth(t.label(), 200), left() + 8, y + 8, 0xFFFFFFFF);
 			String p = "bis " + Hud.money(t.limit);
-			g.text(this.font, p, right() - 30 - this.font.width(p), y + 8, 0xFF80FF80);
+			g.text(this.font, p, right() - 30 - this.font.width(p), y + 8, 0xFF9BEF7A);
 			g.text(this.font, "X", right() - 14, y + 8, 0xFFFF6666);
 		}
 	}

@@ -51,13 +51,14 @@ public class SpecialItemScreen extends Screen {
 		});
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(this.width / 2 - 60, this.height - 28, 120, 20).build());
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
-		g.centeredText(this.font, "Spezialitems: „Aus Hand hinzufügen“ mit Item in der Haupthand", this.width / 2, 34, 0xFF8E97AB);
-		g.centeredText(this.font, "Klick = Preis ändern, X = löschen", this.width / 2, 46, 0xFF8E97AB);
+		g.centeredText(this.font, "Spezialitems: „Aus Hand hinzufügen“ mit Item in der Haupthand", this.width / 2, 34, Ui.MUTED);
+		g.centeredText(this.font, "Klick = Preis ändern, X = löschen", this.width / 2, 46, Ui.MUTED);
 
 		List<SpecialItemRule> rules = rules();
 		if (rules.isEmpty()) {
@@ -75,7 +76,7 @@ public class SpecialItemScreen extends Screen {
 			g.item(new ItemStack(SpecialItems.itemOf(rule.itemId)), left() + 4, y + 3);
 			g.text(this.font, this.font.plainSubstrByWidth(rule.label(), 190), left() + 28, y + 8, 0xFFFFFFFF);
 			String t = rule.limit > 0 ? "bis " + Hud.money(rule.limit) : "kein Preis";
-			g.text(this.font, t, right() - 30 - this.font.width(t), y + 8, 0xFF80FF80);
+			g.text(this.font, t, right() - 30 - this.font.width(t), y + 8, 0xFF9BEF7A);
 			g.text(this.font, "X", right() - 14, y + 8, 0xFFFF6666);
 		}
 	}

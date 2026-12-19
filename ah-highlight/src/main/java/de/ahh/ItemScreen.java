@@ -162,6 +162,7 @@ public class ItemScreen extends Screen {
 
 		setInitialFocus(search);
 		filter();
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	private void addFromHand() {
@@ -229,7 +230,7 @@ public class ItemScreen extends Screen {
 			Double limit = Config.limits.get(e.id());
 			boolean hov = e == hover;
 			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
-			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.ACCENT : 0xFF2E3547);
+			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.BERRY : 0xFF2A4A35);
 			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 190), left() + 8, y + 7, Ui.TEXT);
 			int nt = Config.tiers.getOrDefault(e.id(), java.util.List.of()).size();
 			String right = limit != null ? "bis " + Hud.money(limit) + (nt > 0 ? " (+" + nt + ")" : "") : hov ? "Preis einstellen" : "";

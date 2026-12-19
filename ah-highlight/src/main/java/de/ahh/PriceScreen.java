@@ -84,6 +84,7 @@ public class PriceScreen extends Screen {
 				.bounds(cx - 100, y0 + 88, 200, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(cx - 100, y0 + 112, 200, 20).build());
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	private void save() {
@@ -137,14 +138,14 @@ public class PriceScreen extends Screen {
 		int y0 = this.height / 2 - 28;
 		g.item(stack, cx - 8, y0 - 50);
 		g.centeredText(this.font, rule != null ? rule.label() : stack.getHoverName().getString(), cx, y0 - 27, 0xFFFFFFFF);
-		g.centeredText(this.font, "Angebote bis zu diesem Stückpreis werden markiert", cx, y0 - 16, 0xFF8E97AB);
+		g.centeredText(this.font, "Angebote bis zu diesem Stückpreis werden markiert", cx, y0 - 16, Ui.MUTED);
 
 		if (!error.isEmpty()) {
 			g.centeredText(this.font, error, cx, y0 + 25, 0xFFFF6666);
 		} else {
 			double v = PriceParser.parse(price.getValue());
 			if (!price.getValue().isBlank() && v > 0) {
-				g.centeredText(this.font, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 25, 0xFF80FF80);
+				g.centeredText(this.font, "= $" + Hud.money(v) + " pro Stück", cx, y0 + 25, 0xFF9BEF7A);
 			}
 		}
 	}

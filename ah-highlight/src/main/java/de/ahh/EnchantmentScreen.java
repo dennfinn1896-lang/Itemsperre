@@ -92,13 +92,14 @@ public class EnchantmentScreen extends Screen {
 		});
 		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
 				.bounds(this.width / 2 - 60, this.height - 28, 120, 20).build());
+			addRenderableOnly(Ui.skinner(this));
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		super.extractRenderState(g, mx, my, delta);
 		g.centeredText(this.font, new ItemStack(item).getHoverName(), this.width / 2, 34, 0xFFFFFFFF);
-		g.centeredText(this.font, "Klick erhöht die Mindeststufe; nach der Höchststufe wird sie entfernt", this.width / 2, 46, 0xFF8E97AB);
+		g.centeredText(this.font, "Klick erhöht die Mindeststufe; nach der Höchststufe wird sie entfernt", this.width / 2, 46, Ui.MUTED);
 		if (available.isEmpty()) {
 			g.centeredText(this.font, "Keine passenden Verzauberungen gefunden", this.width / 2, TOP + 12, 0xFFCCCCCC);
 			return;
@@ -114,7 +115,7 @@ public class EnchantmentScreen extends Screen {
 			g.fill(left(), y, left() + 2, y + ROW - 2, lvl > 0 ? Ui.ACCENT : Ui.MUTED);
 			g.text(this.font, name(e), left() + 6, y + 7, 0xFFFFFFFF);
 			String t = lvl > 0 ? "ab Stufe " + lvl : "egal (max " + e.getMaxLevel() + ")";
-			g.text(this.font, t, right() - 6 - this.font.width(t), y + 7, lvl > 0 ? 0xFF80FF80 : 0xFFAAAAAA);
+			g.text(this.font, t, right() - 6 - this.font.width(t), y + 7, lvl > 0 ? 0xFF9BEF7A : 0xFFAAAAAA);
 		}
 	}
 
