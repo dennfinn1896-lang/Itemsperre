@@ -48,6 +48,14 @@ jobs:
             sleep $((i * 40))
           done
           exit 1
+      - name: API-Dump
+        if: always() && matrix.mc == '26.4.1'
+        run: |
+          jars=$(find "$HOME/.gradle" . -name '*.jar' | grep -E 'minecraft|fabric-(rendering|screen|key)' | tr '\n' ':')
+          for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.Renderable net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.input.KeyEvent net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents; do
+            echo "=== $c"
+            javap -p -classpath "$jars" $c 2>&1 | head -150
+          done
       - name: Mixin-Ziele anzeigen
         if: always()
         run: |
