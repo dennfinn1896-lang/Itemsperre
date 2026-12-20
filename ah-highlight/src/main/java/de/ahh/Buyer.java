@@ -290,7 +290,7 @@ public final class Buyer {
 
 		if (needRefresh && refresh != null) { // nach einem verlorenen Angebot erst neu laden
 			needRefresh = false;
-			click(mc, menu, refresh);
+			clickHotbar(mc, menu, refresh);
 			markRefresh(menu);
 			sinceRefresh = 0;
 			return;
@@ -310,7 +310,7 @@ public final class Buyer {
 				return;
 			}
 			noRefresh = 0;
-			click(mc, menu, refresh);
+			clickHotbar(mc, menu, refresh);
 			markRefresh(menu);
 			sinceRefresh = 0;
 		}
@@ -398,6 +398,11 @@ public final class Buyer {
 	}
 
 	// ---------------------------------------------------------------- Helfer
+
+	/** Aktualisieren-Knopf wie die Zahlentaste 5 (Hotbar-Slot 5): zieht den Knopf nicht an den Mauszeiger. */
+	private static void clickHotbar(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
+		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 4, ContainerInput.SWAP, mc.player);
+	}
 
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
