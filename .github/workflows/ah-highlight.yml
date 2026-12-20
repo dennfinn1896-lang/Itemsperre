@@ -42,7 +42,7 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Bauen
         run: |
-          for i in 1 2 3 4; do
+          for i in $(seq 1 ${{ matrix.mc == '26.4.1' && 1 || 4 }}); do
             gradle build --stacktrace -Pminecraft_version=${{ matrix.mc }} -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
@@ -52,7 +52,8 @@ jobs:
         if: always() && matrix.mc == '26.4.1'
         run: |
           jars=$(find "$HOME/.gradle" . -name '*.jar' | grep -E 'minecraft|fabric-(rendering|screen|key)' | tr '\n' ':')
-          for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.Renderable net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.input.KeyEvent net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents; do
+          for c in net.minecraft.client.gui.components.inventory.SlotWidget net.minecraft.client.gui.components.inventory.SlotGroup net.minecraft.world.inventory.Slot net.minecraft.client.gui.components.Button net.minecraft.client.gui.components.AbstractButton net.minecraft.client.gui.components.EditBox; do echo "=== $c"; javap -p -classpath "$jars" $c 2>&1 | head -80; done
+          for c in net.minecraft.client.gui.screens.Screen_NOPE net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.input.KeyEvent net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents; do
             echo "=== $c"
             javap -p -classpath "$jars" $c 2>&1 | head -150
           done
