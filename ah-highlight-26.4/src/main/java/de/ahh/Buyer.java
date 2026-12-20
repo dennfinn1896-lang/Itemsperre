@@ -184,6 +184,7 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Tick
 
 	public static void tick(Minecraft mc) {
+		releaseCarried(mc);
 		if (state == State.IDLE) {
 			checkLate(mc);
 			if (autoRunning) autoStep(mc);
@@ -290,7 +291,7 @@ public final class Buyer {
 
 		if (needRefresh && refresh != null) { // nach einem verlorenen Angebot erst neu laden
 			needRefresh = false;
-			clickHotbar(mc, menu, refresh);
+			click(mc, menu, refresh);
 			markRefresh(menu);
 			sinceRefresh = 0;
 			return;
@@ -310,7 +311,7 @@ public final class Buyer {
 				return;
 			}
 			noRefresh = 0;
-			clickHotbar(mc, menu, refresh);
+			click(mc, menu, refresh);
 			markRefresh(menu);
 			sinceRefresh = 0;
 		}
@@ -399,13 +400,20 @@ public final class Buyer {
 
 	// ---------------------------------------------------------------- Helfer
 
-	/** Aktualisieren-Knopf wie die Zahlentaste 5 (Hotbar-Slot 5): zieht den Knopf nicht an den Mauszeiger. */
-	private static void clickHotbar(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
-		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 4, ContainerInput.SWAP, mc.player);
-	}
+	private static int lastClickSlot = -1;
 
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
+		lastClickSlot = slot.index;
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
+	}
+
+	/** Haengt nach einem Klick ein Item am Mauszeiger, wird es sofort zurueckgelegt, damit der naechste Klick/Kauf nicht blockiert. */
+	private static void releaseCarried(Minecraft mc) {
+		if (mc.player == null || mc.gameMode == null || lastClickSlot < 0) return;
+		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> sc)) return;
+		AbstractContainerMenu m = sc.getMenu();
+		if (m.getCarried().isEmpty()) return;
+		mc.gameMode.handleContainerInput(m.containerId, lastClickSlot, 0, ContainerInput.PICKUP, mc.player);
 	}
 
 	private static boolean hasOffers(AbstractContainerMenu menu) {
