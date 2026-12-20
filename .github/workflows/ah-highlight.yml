@@ -15,6 +15,9 @@ jobs:
           - mc: '26.2'
             dir: ah-highlight
             prop: fabric_api_version
+          - mc: '26.4.1'
+            dir: ah-highlight
+            prop: fabric_api_version
           - mc: '26.3'
             dir: ah-highlight
             prop: fabric_api_version
