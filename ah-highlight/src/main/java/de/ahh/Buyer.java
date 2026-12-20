@@ -184,7 +184,6 @@ public final class Buyer {
 	// ---------------------------------------------------------------- Tick
 
 	public static void tick(Minecraft mc) {
-		releaseCarried(mc);
 		if (state == State.IDLE) {
 			checkLate(mc);
 			if (autoRunning) autoStep(mc);
@@ -405,15 +404,6 @@ public final class Buyer {
 	private static void click(Minecraft mc, AbstractContainerMenu menu, Slot slot) {
 		lastClickSlot = slot.index;
 		mc.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, mc.player);
-	}
-
-	/** Haengt nach einem Klick ein Item am Mauszeiger, wird es sofort zurueckgelegt, damit der naechste Klick/Kauf nicht blockiert. */
-	private static void releaseCarried(Minecraft mc) {
-		if (mc.player == null || mc.gameMode == null || lastClickSlot < 0) return;
-		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> sc)) return;
-		AbstractContainerMenu m = sc.getMenu();
-		if (m.getCarried().isEmpty()) return;
-		mc.gameMode.handleContainerInput(m.containerId, lastClickSlot, 0, ContainerInput.PICKUP, mc.player);
 	}
 
 	private static boolean hasOffers(AbstractContainerMenu menu) {
