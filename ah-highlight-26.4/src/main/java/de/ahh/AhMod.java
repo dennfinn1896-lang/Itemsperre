@@ -41,7 +41,7 @@ public class AhMod implements ClientModInitializer {
 		});
 
 		// Kaufanzeige auch im normalen Spiel (ohne offenes Menue)
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ahhighlight", "purchases"), (g, tick) -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ahhighlight", "purchases"), g -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.gui.screen() == null) Hud.render(g, mc.getWindow().getGuiScaledWidth(), false);
 		});
