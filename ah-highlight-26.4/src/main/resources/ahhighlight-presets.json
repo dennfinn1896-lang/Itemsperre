@@ -1,0 +1,78 @@
+[
+ {
+  "itemId": "*",
+  "name": "Rauschebart",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "adventskalender#türchen#",
+   "aufsetzbar"
+  ]
+ },
+ {
+  "itemId": "*",
+  "name": "Weihnachtsmütze",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "adventskalender#türchen#",
+   "aufsetzbar"
+  ]
+ },
+ {
+  "itemId": "*",
+  "name": "Legendary Football",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "aspecialballfromamoment",
+   "noonewillforgetanytimesoon",
+   "evenwithoutagoldenshineitisoneof",
+   "themostvaluablepiecesinanycollection",
+   "taskfoundall#footballs"
+  ]
+ },
+ {
+  "itemId": "minecraft:paper",
+  "name": "Golden Easter Egg",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "ararecollectiblestraightfromthe",
+   "easterbunnyshiddentreasurechamber",
+   "itsshinegiveseveryinventorythatspecialtouch",
+   "taskfoundall#eastereggs"
+  ]
+ },
+ {
+  "itemId": "minecraft:paper",
+  "name": "Pumpkin Head of the Hundred",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "ahundredpumpkinsglowedatspawn",
+   "wearable"
+  ]
+ },
+ {
+  "itemId": "minecraft:paper",
+  "name": "Gingerbread Man",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "thegingerbreadmenjumpedoffthetray",
+   "collectible"
+  ]
+ },
+ {
+  "itemId": "minecraft:soul_lantern",
+  "name": "Maras Laterne",
+  "modelData": "",
+  "limit": 0,
+  "lore": [
+   "nr#halloween#",
+   "ihrlichtbrannteindernachtdermara",
+   "jetztbrenntesfürdich"
+  ]
+ }
+]

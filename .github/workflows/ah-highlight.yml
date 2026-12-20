@@ -16,7 +16,7 @@ jobs:
             dir: ah-highlight
             prop: fabric_api_version
           - mc: '26.4.1'
-            dir: ah-highlight
+            dir: ah-highlight-26.4
             prop: fabric_api_version
           - mc: '26.3'
             dir: ah-highlight
@@ -42,7 +42,7 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Bauen
         run: |
-          for i in $(seq 1 ${{ matrix.mc == '26.4.1' && 1 || 4 }}); do
+          for i in $(seq 1 4); do
             gradle build --stacktrace -Pminecraft_version=${{ matrix.mc }} -P${{ matrix.prop }}=${{ steps.api.outputs.version }} && exit 0
             echo "Versuch $i fehlgeschlagen, warte kurz ..."
             sleep $((i * 40))
