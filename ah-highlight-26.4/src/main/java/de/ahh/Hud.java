@@ -21,8 +21,15 @@ public final class Hud {
 		return String.format(Locale.GERMANY, "%,.0f", v);
 	}
 
+	/** Diagnose: Meldung zusaetzlich im Chat, falls die Anzeige oben rechts nicht gezeichnet wird. */
+	public static void chat(String m) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player != null && m != null && !m.isEmpty()) mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("[Aha] " + m));
+	}
+
 	public static void setStatus(String s) {
 		status = s == null ? "" : s;
+		chat(status);
 		statusUntil = System.currentTimeMillis() + 6000;
 	}
 

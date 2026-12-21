@@ -77,6 +77,7 @@ public final class Buyer {
 	/** P wurde gedrueckt: immer sichtbar melden, was erkannt wurde, dann normal starten. */
 	public static boolean onP(Minecraft mc, AbstractContainerScreen<?> screen, Slot hovered) {
 		pHandled = true;
+		Hud.chat("P erkannt");
 		AbstractContainerMenu menu = screen.getMenu();
 		int total = 0, offers = 0;
 		for (Slot s : menu.slots) {
