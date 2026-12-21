@@ -62,6 +62,31 @@ public final class Ui {
 		}
 		// Azaleen-Schimmer am Boden
 		g.fillGradient(0, (int) (H * 0.62), W, H, 0x00000000, argb(0.16, 0xFF9EC8));
+		// Stalaktiten an der Decke, Stalagmiten am Boden, Wassertropfen
+		for (int i = 0; i * 13 < W + 13; i++) {
+			int sx = i * 13 + hash(i + 3) % 6;
+			int len = 5 + hash(i * 3 + 11) % 26;
+			for (int k = 0; k < len; k += 2) {
+				int hw = Math.max(1, (len - k) * 5 / len);
+				g.fill(sx - hw, k, sx + hw + 1, k + 2, k < len / 3 ? 0xFF0A1C13 : 0xFF061109);
+				g.fill(sx - hw, k, sx - hw + 1, k + 2, 0xFF1C4A2E);
+			}
+			g.fill(sx - 1, 0, sx + 2, 2, 0x60C8FFB0);
+			if (i % 4 == 1) {
+				double ph = ((t * 0.045 + i * 523) % 1800) / 1800.0;
+				int dy = len + (int) (ph * ph * (H * 0.55));
+				if (ph > 0.02) g.fill(sx, dy, sx + 1, dy + 3, argb(0.75 * (1 - ph), 0xA8E8FF));
+			}
+		}
+		for (int i = 0; i * 17 < W + 17; i++) {
+			int sx = i * 17 + hash(i + 40) % 8;
+			int len = 4 + hash(i * 5 + 2) % 18;
+			for (int k = 0; k < len; k += 2) {
+				int hw = Math.max(1, (len - k) * 4 / len);
+				g.fill(sx - hw, H - k - 2, sx + hw + 1, H - k, 0xFF07130D);
+			}
+			g.fill(sx - 3, H - 3, sx + 4, H, 0xFF2F7A3A);
+		}
 		// Sporen
 		for (int i = 0; i < 44; i++) {
 			int a = hash(i), b = hash(i + 101), c = hash(i + 977);

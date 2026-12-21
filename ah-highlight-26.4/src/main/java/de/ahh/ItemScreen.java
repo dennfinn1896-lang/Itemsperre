@@ -64,13 +64,13 @@ public class ItemScreen extends Screen {
 	}
 
 	private static Component maxLabel() {
-		return Component.literal("Max. Käufe: " + Config.autoMax);
+		return Component.literal("Max: " + Config.autoMax);
 	}
 
 	private static final int[] WAITS = {3, 5, 8, 10, 15, 20, 30, 40};
 
 	private static Component waitLabel() {
-		return Component.literal("Kauf-Wartezeit: " + String.format(Locale.GERMANY, "%.2f s", Config.buyWait / 20.0));
+		return Component.literal("Warten: " + String.format(Locale.GERMANY, "%.2f s", Config.buyWait / 20.0));
 	}
 
 	private static Component delayLabel() {
@@ -78,7 +78,7 @@ public class ItemScreen extends Screen {
 	}
 
 	private static Component minLabel() {
-		return Component.literal("Min-Profit: " + (Config.autoMinProfit <= 0 ? "Aus" : "ab " + Hud.shortMoney(Config.autoMinProfit)));
+		return Component.literal("Min: " + (Config.autoMinProfit <= 0 ? "Aus" : "ab " + Hud.shortMoney(Config.autoMinProfit)));
 	}
 
 	private static int next(int[] steps, int current) {
@@ -87,11 +87,11 @@ public class ItemScreen extends Screen {
 	}
 
 	private int left() {
-		return this.width / 2 - 150;
+		return this.width / 2 - 104;
 	}
 
 	private int right() {
-		return this.width / 2 + 150;
+		return this.width / 2 + 104;
 	}
 
 	private void addRenderableOnly(net.minecraft.client.gui.components.Renderable r) {
@@ -104,15 +104,15 @@ public class ItemScreen extends Screen {
 
 		addRenderableOnly(g -> {
 			int mx = g.mouseX(), my = g.mouseY();
-			Ui.panel(g, cx - 170, 6, 340, this.height - 12);
-			Ui.header(g, cx - 170, 6, 340, 22);
-			g.text(this.font, "Aha Highlights", cx - 162, 13, Ui.ACCENT);
-			g.text(this.font, "by Yazibi", cx - 162 + this.font.width("Aha Highlights") + 6, 13, Ui.MUTED);
+			Ui.panel(g, cx - 118, 6, 236, this.height - 12);
+			Ui.header(g, cx - 118, 6, 236, 22);
+			g.text(this.font, "Aha Highlights", cx - 110, 13, Ui.ACCENT);
+			g.text(this.font, "by Yazibi", cx - 110 + this.font.width("Aha Highlights") + 6, 13, Ui.MUTED);
 			String hint = "Taste O";
-			g.text(this.font, hint, cx + 162 - this.font.width(hint), 13, Ui.MUTED);
+			g.text(this.font, hint, cx + 110 - this.font.width(hint), 13, Ui.MUTED);
 		});
 
-		search = new EditBox(this.font, left(), 34, 300, 20, Component.literal("Suche"));
+		search = new EditBox(this.font, left(), 34, 208, 20, Component.literal("Suche"));
 		search.setHint(Component.literal("Item suchen..."));
 		search.setValue(lastSearch);
 		search.setResponder(s -> {
@@ -126,44 +126,44 @@ public class ItemScreen extends Screen {
 			Config.enabled = !Config.enabled;
 			Config.saveSettings();
 			b.setMessage(onOff("Mod", Config.enabled));
-		}).bounds(left(), 58, 148, 20).build());
+		}).bounds(left(), 58, 102, 20).build());
 
-		addRenderableWidget(Button.builder(onOff("Auto-Kaufen", Config.autoBuy), b -> {
+		addRenderableWidget(Button.builder(onOff("Auto", Config.autoBuy), b -> {
 			Config.autoBuy = !Config.autoBuy;
 			Config.saveSettings();
-			b.setMessage(onOff("Auto-Kaufen", Config.autoBuy));
-		}).bounds(left() + 152, 58, 148, 20).build());
+			b.setMessage(onOff("Auto", Config.autoBuy));
+		}).bounds(left() + 106, 58, 102, 20).build());
 
 		addRenderableWidget(Button.builder(maxLabel(), b -> {
 			Config.autoMax = next(MAXES, Config.autoMax);
 			Config.saveSettings();
 			b.setMessage(maxLabel());
-		}).bounds(left(), 82, 148, 20).build());
+		}).bounds(left(), 82, 102, 20).build());
 
 		addRenderableWidget(Button.builder(delayLabel(), b -> {
 			Config.autoDelay = next(DELAYS, Config.autoDelay);
 			Config.saveSettings();
 			b.setMessage(delayLabel());
-		}).bounds(left() + 152, 82, 148, 20).build());
+		}).bounds(left() + 106, 82, 102, 20).build());
 
 		addRenderableWidget(Button.builder(Component.literal("Spezialitems"),
 				b -> Minecraft.getInstance().setScreenAndShow(new SpecialItemScreen(this)))
-				.bounds(left(), 106, 148, 20).build());
+				.bounds(left(), 106, 102, 20).build());
 
-		addRenderableWidget(Button.builder(Component.literal("Aus Hand hinzufügen"), b -> addFromHand())
-				.bounds(left() + 152, 106, 148, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Aus Hand"), b -> addFromHand())
+				.bounds(left() + 106, 106, 102, 20).build());
 
 		addRenderableWidget(Button.builder(minLabel(), b -> {
 			Config.autoMinProfit = next(PROFITS, Config.autoMinProfit);
 			Config.saveSettings();
 			b.setMessage(minLabel());
-		}).bounds(left(), 130, 148, 20).build());
+		}).bounds(left(), 130, 102, 20).build());
 
 		addRenderableWidget(Button.builder(waitLabel(), b -> {
 			Config.buyWait = next(WAITS, Config.buyWait);
 			Config.saveSettings();
 			b.setMessage(waitLabel());
-		}).bounds(left() + 152, 130, 148, 20).build());
+		}).bounds(left() + 106, 130, 102, 20).build());
 
 		setInitialFocus(search);
 		filter();
@@ -219,13 +219,13 @@ public class ItemScreen extends Screen {
 		// Legende der Profit-Farben
 		int ly = 158;
 		g.text(this.font, "Profit:", left(), ly, Ui.MUTED);
-		String[] labels = {"bis 25 %", "ab 25 %", "ab 50 %", "ab 75 %"};
+		String[] labels = {"<25", "25", "50", "75+"};
 		double[] samples = {0.1, 0.3, 0.6, 0.9};
-		int lx = left() + 40;
+		int lx = left() + 38;
 		for (int i = 0; i < 4; i++) {
 			g.fill(lx, ly, lx + 8, ly + 8, 0xFF000000 | Prices.rgb(samples[i]));
 			g.text(this.font, labels[i], lx + 11, ly, Ui.TEXT);
-			lx += 14 + this.font.width(labels[i]) + 8;
+			lx += 14 + this.font.width(labels[i]) + 12;
 		}
 
 		Entry hover = at(mx, my);
@@ -238,7 +238,7 @@ public class ItemScreen extends Screen {
 			boolean hov = e == hover;
 			g.fill(left(), y, right(), y + ROW - 2, hov ? Ui.ROW_HOVER : Ui.ROW);
 			g.fill(left(), y, left() + 2, y + ROW - 2, limit != null ? Ui.BERRY : 0xFF2A4A35);
-			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 190), left() + 8, y + 7, Ui.TEXT);
+			g.text(this.font, this.font.plainSubstrByWidth(e.name(), 100), left() + 8, y + 7, Ui.TEXT);
 			int nt = Config.tiers.getOrDefault(e.id(), java.util.List.of()).size();
 			String right = limit != null ? "bis " + Hud.money(limit) + (nt > 0 ? " (+" + nt + ")" : "") : hov ? "Preis einstellen" : "";
 			if (!right.isEmpty()) {
