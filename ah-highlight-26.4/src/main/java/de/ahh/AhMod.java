@@ -33,10 +33,8 @@ public class AhMod implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
 			if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> acs)) return;
 			if (screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) return;
-			Hud.chat("Menue erkannt (" + acs.getMenu().slots.size() + " Slots)");
 			net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.allowKeyPress(screen).register((sc, event) -> {
-				if (event.key() != 80) Hud.chat("Taste " + event.key());
-				if (event.key() != 80) return true;
+				if (event.key() != 19) return true; // ab 26.4: USB-HID-Code, P = 19
 				if (sc.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return true;
 				return !Buyer.onP(client, acs, ((HoverAccess) (Object) acs).ahh$hovered());
 			});

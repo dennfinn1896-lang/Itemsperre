@@ -37,7 +37,7 @@ public abstract class AbstractContainerScreenMixin implements de.ahh.HoverAccess
 	/** P ueber einem Angebot: kaufen. P sonst: bestes Angebot (meister Profit) kaufen. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void ahh$buy(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-		if (event.key() != 80) return; // GLFW_KEY_P
+		if (event.key() != 19) return; // ab 26.4: USB-HID-Code, P = 19
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
 		if (self instanceof CreativeModeInventoryScreen) return;
 		if (self.getFocused() instanceof EditBox) return;

@@ -29,7 +29,6 @@ public final class Hud {
 
 	public static void setStatus(String s) {
 		status = s == null ? "" : s;
-		chat(status);
 		statusUntil = System.currentTimeMillis() + 6000;
 	}
 
